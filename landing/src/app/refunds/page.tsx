@@ -11,9 +11,11 @@ export default function Refunds() {
     <LegalPage title="Refund & Chargeback Policy">
       <h2>1. One-time purchases</h2>
       <p>
-        Every purchase on {site.brand} is a single, one-time payment for lifetime access to a Pack. There are no
-        subscriptions, trials that convert into paid plans, or recurring charges. The price, the number of items in the
-        Pack and a description are shown before you pay.
+        Every purchase on {site.brand} is a single, one-time payment for access to a Pack for the period chosen by the
+        Creator (for example, 15 days or unlimited). There are no subscriptions, trials that convert into paid plans,
+        automatic renewals or recurring charges. The price, the access period, the number of items in the Pack and a
+        description are shown before you pay. When a fixed access period ends, access simply stops and you are not
+        charged again.
       </p>
 
       <h2>2. Digital content and the right of withdrawal</h2>
@@ -30,7 +32,7 @@ export default function Refunds() {
         <li>the Pack was not delivered or cannot be accessed because of a technical fault we cannot fix within 5 business days;</li>
         <li>the Pack is materially different from its description (for example, missing items);</li>
         <li>the charge was not authorised by you (please also contact your bank);</li>
-        <li>we remove a Pack you bought within 30 days of purchase, for example after a report or a consent withdrawal;</li>
+        <li>we remove a Pack you bought within 30 days of purchase and before your access period ends, for example after a report or a consent withdrawal;</li>
         <li>we close your account without fault on your part (Packs bought in the last 30 days).</li>
       </ul>
       <p>

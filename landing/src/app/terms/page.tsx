@@ -38,13 +38,18 @@ export default function Terms() {
         charges.
       </p>
 
-      <h2>5. Lifetime access licence</h2>
+      <h2>5. Access period and licence</h2>
+      <p>
+        Each Creator chooses how long buyers can access a Pack: a fixed period (for example, 15 days) or unlimited
+        access. The access period is shown on the Pack page and at checkout, before you pay, and applies to that
+        purchase even if the Creator later changes it for new buyers.
+      </p>
       <p>
         When your payment is confirmed you receive a personal, non-exclusive, non-transferable, revocable licence to
-        view the Pack through your {site.brand} account for personal, non-commercial use. &quot;Lifetime access&quot;
-        means access for as long as your account remains in good standing and the service is operated. If we ever
-        stop operating the service, we will give at least 30 days&apos; notice and, where technically and legally
-        possible, a way to download Packs you have bought.
+        view the Pack through your {site.brand} account for personal, non-commercial use, for that access period. A
+        fixed period starts when the payment is confirmed and ends automatically, with no renewal or further charge.
+        &quot;Unlimited&quot; access means access for as long as your account exists and remains in good standing and
+        the service is operated. If we ever stop operating the service, we will give at least 30 days&apos; notice.
       </p>
       <p>
         Content may be removed where required by law, following a valid report, or where a depicted person withdraws

@@ -6,11 +6,11 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <h1>Creator packs for adults. Pay once, keep them for life.</h1>
+        <h1>Creator packs for adults. One payment, no subscriptions.</h1>
         <p className="lead">
           {site.brand} is an adults-only (18+) marketplace where verified independent creators sell
-          content packs. Buy a pack with a single payment and get lifetime access to it in your
-          library. No subscriptions, no recurring charges.
+          content packs. Buy a pack with a single payment and get access to it in your
+          private library for the period the creator sets. No subscriptions, no recurring charges.
         </p>
         <div className="notice">
           <strong>18+ only.</strong> Access is restricted to adults who are 18 or older and for whom
@@ -27,15 +27,15 @@ export default function Home() {
           </div>
           <div className="card">
             <h3>2. Choose a pack</h3>
-            <p className="muted">Each pack has a clear description, the number of items it contains and a fixed price in {site.billing.currency}, shown before checkout.</p>
+            <p className="muted">Each pack shows a description, the number of items, a fixed price in {site.billing.currency} and how long access lasts, all before checkout.</p>
           </div>
           <div className="card">
             <h3>3. Pay once</h3>
             <p className="muted">Checkout is handled securely by {site.billing.processor}. One-time payment only. We never store your card details.</p>
           </div>
           <div className="card">
-            <h3>4. Lifetime access</h3>
-            <p className="muted">The pack is added to your private library and stays available for as long as your account and the service exist.</p>
+            <h3>4. Access</h3>
+            <p className="muted">The pack is added to your private library for the access period the creator chose, for example 15 days or unlimited (until your account is deleted).</p>
           </div>
         </div>
       </section>

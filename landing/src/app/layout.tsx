@@ -8,7 +8,7 @@ import { nav, site } from "@/site";
 export const metadata: Metadata = {
   title: { default: "Unlockd: creator packs for adults (18+)", template: "%s | Unlockd" },
   description:
-    "Unlockd is an adults-only (18+) marketplace where verified creators sell content packs. Pay once, keep lifetime access.",
+    "Unlockd is an adults-only (18+) marketplace where verified creators sell content packs. One-time payment, no subscriptions.",
   other: { rating: "RTA-5042-1996-1400-1577-RTA" },
 };
 
