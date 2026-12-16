@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const KEY = "unlockd_age_ok";
@@ -47,7 +48,7 @@ export function AgeGate() {
           </a>
         </div>
         <p className="muted" style={{ fontSize: "0.85rem", marginTop: 16 }}>
-          See our <a href="/adult-notice">18+ notice</a> and <a href="/terms">Terms of Service</a>.
+          See our <Link href="/adult-notice">18+ notice</Link> and <Link href="/terms">Terms of Service</Link>.
         </p>
       </div>
     </div>
