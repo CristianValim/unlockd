@@ -204,7 +204,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
       <section aria-labelledby="profile-h">
         <h2 id="profile-h">Creator profile</h2>
         <div className="panel" style={{ maxWidth: "32rem" }}>
-          <CreatorProfileForm handle={creator.handle} bio={creator.bio ?? ""} />
+          <CreatorProfileForm handle={creator.handle} bio={creator.bio ?? ""} tags={creator.tags ?? []} />
         </div>
       </section>
     </main>

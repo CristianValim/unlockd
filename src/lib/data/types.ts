@@ -95,7 +95,7 @@ export type Profile = ProfileSummary & {
 
 export type Notification = {
   id: string;
-  kind: "message" | "sale" | "post" | "follow" | "feedback";
+  kind: "message" | "sale" | "post" | "follow" | "feedback" | "comment" | "delivered";
   actor: ProfileSummary;
   text: string;
   createdAt: string;

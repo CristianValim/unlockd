@@ -559,3 +559,23 @@ a.card:hover { border-color: var(--lilac-line); }
 .consent { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: start; font-size: 0.8125rem; color: var(--text-2); cursor: pointer; }
 .consent input { margin-top: 0.1rem; }
 @media (max-width: 860px) { .product { grid-template-columns: 1fr; } .product-panel { position: static; } .product-media { display: contents; } .product-media > :not(:first-child) { order: 1; } }
+
+/* Feedback from the library */
+.order.review { align-items: center; flex-wrap: wrap; }
+.feedback-form { display: grid; gap: 0.5rem; justify-items: end; flex: 1 1 16rem; }
+.feedback-form textarea { width: 100%; }
+.rate-stars { display: flex; gap: 0.15rem; border: 0; margin: 0; padding: 0; }
+.rate-stars label { cursor: pointer; padding: 0.2rem; border-radius: var(--r-sm); color: var(--text-3); display: grid; }
+.rate-stars label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rate-stars svg[data-on="true"] { color: var(--lilac); }
+.rate-stars label:hover svg { color: var(--lilac); }
+
+/* Category picker in the studio */
+.tag-picker { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tag-picker legend { font-weight: 600; font-size: 0.875rem; margin-bottom: 0.5rem; padding: 0; }
+.tag-picker legend .muted { font-weight: 400; }
+.chip-check { position: relative; cursor: pointer; }
+.chip-check input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip-check span { display: inline-block; padding: 0.3rem 0.75rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.8125rem; color: var(--text-2); }
+.chip-check input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--lilac-ink); }
+.chip-check input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }

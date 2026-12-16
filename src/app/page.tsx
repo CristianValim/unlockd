@@ -3,23 +3,24 @@ import { Users } from "lucide-react";
 import { PostCard } from "@/components/feed/PostCard";
 import { OnlinePanel, OnlineStrip } from "@/components/feed/OnlineNow";
 import { Composer } from "@/components/feed/Composer";
-import { getFeed, getFollowingFeed, getOnlineCreators, getSavedIds, getViewer } from "@/lib/data";
+import { getBlockedHandles, getFeed, getFollowingFeed, getOnlineCreators, getSavedIds, getViewer } from "@/lib/data";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;
   const viewer = await getViewer();
   const following = viewer.signedIn && tab === "following";
-  const [posts, online, savedIds] = await Promise.all([
+  const [posts, online, savedIds, hidden] = await Promise.all([
     following ? getFollowingFeed() : getFeed(),
     getOnlineCreators(),
     viewer.signedIn ? getSavedIds() : Promise.resolve([] as string[]),
+    getBlockedHandles(),
   ]);
 
   return (
     <div className="page feed-layout">
       <div className="feed-col">
         <h1 className="sr-only">Home feed</h1>
-        <OnlineStrip people={online} />
+        <OnlineStrip people={online} hidden={hidden} selfId={viewer.userId} />
         {viewer.signedIn ? (
           <nav className="tabs" aria-label="Feed">
             <Link href="/" aria-current={!following ? "page" : undefined}>For you</Link>
@@ -52,7 +53,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         )}
       </div>
       <aside className="aside" aria-label="Sidebar">
-        <OnlinePanel people={online} signedIn={viewer.signedIn} />
+        <OnlinePanel people={online} signedIn={viewer.signedIn} hidden={hidden} selfId={viewer.userId} />
         {!viewer.signedIn && (
           <section className="panel">
             <h2>New to Unlockd?</h2>

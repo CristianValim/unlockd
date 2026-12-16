@@ -4,7 +4,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { categories, sample, store } from "./mock";
 import { readPref } from "./prefs";
 import { thumbnailUrl } from "@/lib/storage/thumbnails";
-import type { ChatMessage, Comment, Earnings, Notification, Pack, Post, Profile, ProfileSummary, Service } from "./types";
+import { hueFor } from "@/lib/hue";
+import type { ChatMessage, Comment, Earnings, Feedback, Notification, Pack, Post, Profile, ProfileSummary, Service } from "./types";
 
 export type { ChatMessage, Comment, Earnings, Feedback, Media, Notification, Pack, Payout, Post, Profile, ProfileSummary, Sale, Service } from "./types";
 
@@ -30,6 +31,18 @@ const ctx = cache(async () => {
     return null;
   }
 });
+
+/**
+ * Sample creators, posts and notifications fill the app while it is empty.
+ * On by default outside production; set SAMPLE_DATA=off (or on) to choose.
+ */
+export const showSamples =
+  process.env.SAMPLE_DATA ? process.env.SAMPLE_DATA !== "off" : process.env.NODE_ENV !== "production";
+const samples = {
+  posts: showSamples ? sample.posts : [],
+  people: showSamples ? sample.people : [],
+  notifications: showSamples ? sample.notifications : [],
+};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isRealId = (id: string) => UUID.test(id);
@@ -57,11 +70,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
   };
 });
 
-export function hueFor(text: string): number {
-  let h = 0;
-  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 360;
-  return h;
-}
+export { hueFor };
 
 type PostRow = {
   id: string;
@@ -84,9 +93,9 @@ async function people(ids: string[]): Promise<Map<string, ProfileSummary>> {
   if (!c || unique.length === 0) return new Map();
   const [{ data: rows }, { data: creators }] = await Promise.all([
     c.supabase.from("public_profiles").select("id, display_name, handle").in("id", unique).returns<PersonRow[]>(),
-    c.supabase.from("creators").select("id").in("id", unique),
+    c.supabase.from("creators").select("id, tags").in("id", unique),
   ]);
-  const creatorIds = new Set((creators ?? []).map((r) => r.id));
+  const creatorTags = new Map((creators ?? []).map((r) => [r.id as string, (r.tags as string[] | null) ?? []]));
   return new Map(
     (rows ?? []).map((r) => [
       r.id,
@@ -94,10 +103,10 @@ async function people(ids: string[]): Promise<Map<string, ProfileSummary>> {
         id: r.id,
         handle: r.handle,
         name: r.display_name || r.handle,
-        kind: creatorIds.has(r.id) ? "creator" : "member",
+        kind: creatorTags.has(r.id) ? "creator" : "member",
         hue: hueFor(r.handle),
         online: false,
-        tags: [],
+        tags: creatorTags.get(r.id) ?? [],
         sample: false,
       } satisfies ProfileSummary,
     ]),
@@ -158,7 +167,7 @@ async function realPosts(filter?: { authorId: string }): Promise<Post[]> {
 
 export async function getFeed(): Promise<Post[]> {
   const [real, blocked] = await Promise.all([realPosts(), readPref("blocked")]);
-  return [...real, ...sample.posts]
+  return [...real, ...samples.posts]
     .filter((p) => !blocked.includes(p.author.handle))
     .map((p) => ({
       ...p,
@@ -228,20 +237,95 @@ export async function searchExplore(query: string, category?: string): Promise<{
   const matchesPerson = (p: ProfileSummary) =>
     (!q || p.handle.includes(q) || p.name.toLowerCase().includes(q) || p.tags.some((t) => t.toLowerCase().includes(q))) &&
     (!category || p.tags.includes(category));
-  const creators = sample.people.filter((p) => p.kind === "creator" && matchesPerson(p));
-  const feed = await getFeed();
+  const [real, blocked, feed] = await Promise.all([realCreators(q, category), readPref("blocked"), getFeed()]);
+  const creators = [...real, ...samples.people.filter((p) => p.kind === "creator" && matchesPerson(p))].filter(
+    (p) => !blocked.includes(p.handle),
+  );
+  // The results grid shows media, so only posts with media are listed.
   const posts = feed.filter(
     (p) => p.media.length > 0 && (matchesPerson(p.author) || (!!q && p.body.toLowerCase().includes(q))),
   );
   return { creators, posts };
 }
 
+/** Creators from Supabase whose handle, name or category matches. */
+async function realCreators(q: string, category?: string): Promise<ProfileSummary[]> {
+  const c = await ctx();
+  if (!c) return [];
+  try {
+    const like = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+    let byHandle = c.supabase.from("creators").select("id").order("created_at", { ascending: false }).limit(30);
+    if (q) byHandle = byHandle.ilike("handle", like);
+    if (category) byHandle = byHandle.contains("tags", [category]);
+    const [{ data: handleRows }, { data: nameRows }] = await Promise.all([
+      byHandle,
+      q ? c.supabase.from("public_profiles").select("id").ilike("display_name", like).limit(30) : Promise.resolve({ data: [] }),
+    ]);
+    const ids = [...(handleRows ?? []), ...(nameRows ?? [])].map((r) => r.id as string);
+    const who = await people(ids);
+    return [...who.values()].filter((p) => p.kind === "creator" && (!category || p.tags.includes(category)));
+  } catch {
+    return [];
+  }
+}
+
+type NotificationRow = {
+  id: string;
+  kind: "follow" | "comment" | "message" | "sale" | "feedback" | "delivered";
+  actor_id: string | null;
+  subject_id: string | null;
+  text: string;
+  read_at: string | null;
+  created_at: string;
+};
+
 export async function getNotifications(): Promise<Notification[]> {
-  return sample.notifications;
+  const c = await ctx();
+  const viewer = await getViewer();
+  let real: Notification[] = [];
+  if (c && viewer.me) {
+    const { data: rows } = await c.supabase
+      .from("notifications")
+      .select("id, kind, actor_id, subject_id, text, read_at, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100)
+      .returns<NotificationRow[]>();
+    const who = await people((rows ?? []).flatMap((r) => (r.actor_id ? [r.actor_id] : [])));
+    const me = viewer.me;
+    real = (rows ?? []).flatMap((r): Notification[] => {
+      const actor = r.actor_id ? who.get(r.actor_id) : undefined;
+      if (!actor) return [];
+      const href = {
+        follow: `/u/${actor.handle}`,
+        comment: `/u/${me.handle}#${r.subject_id}`,
+        message: `/messages/${r.subject_id}`,
+        sale: "/studio",
+        feedback: `/u/${me.handle}?tab=feedback`,
+        delivered: "/library",
+      }[r.kind];
+      return [{ id: r.id, kind: r.kind, actor, text: r.text, createdAt: r.created_at, unread: !r.read_at, href }];
+    });
+  }
+  return [...real, ...samples.notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function getUnreadCount(): Promise<number> {
-  return sample.notifications.filter((n) => n.unread).length;
+  const c = await ctx();
+  let real = 0;
+  if (c?.user) {
+    const { count } = await c.supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .is("read_at", null);
+    real = count ?? 0;
+  }
+  return real + samples.notifications.filter((n) => n.unread).length;
+}
+
+export async function markNotificationsRead(): Promise<void> {
+  const c = await ctx();
+  if (!c?.user) return;
+  await c.supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
 }
 
 export async function getEarnings(): Promise<Earnings> {
@@ -263,19 +347,23 @@ export async function getSavedIds(): Promise<string[]> {
   return readPref("saved");
 }
 
+export async function getBlockedHandles(): Promise<string[]> {
+  return readPref("blocked");
+}
+
 export async function isBlocked(handle: string): Promise<boolean> {
   return (await readPref("blocked")).includes(handle);
 }
 
+/** Sample creators shown as online. Real presence comes from Supabase Realtime in the browser (PresenceProvider). */
 export async function getOnlineCreators(): Promise<ProfileSummary[]> {
-  // Sample presence. Later: Supabase Realtime presence channel.
   const blocked = await readPref("blocked");
-  return sample.people.filter((p) => p.kind === "creator" && p.online && !blocked.includes(p.handle));
+  return samples.people.filter((p) => p.kind === "creator" && p.online && !blocked.includes(p.handle));
 }
 
 export async function getProfile(handle: string): Promise<Profile | null> {
   const clean = handle.toLowerCase();
-  const found = (await realProfile(clean)) ?? sample.profile(clean);
+  const found = (await realProfile(clean)) ?? (showSamples ? sample.profile(clean) : null);
   if (!found) return null;
   // Sample profiles get their comments from the feed (which merges in-memory ones).
   if (found.sample) {
@@ -295,8 +383,8 @@ async function realProfile(handle: string): Promise<Profile | null> {
       .eq("handle", handle)
       .maybeSingle<PersonRow>();
     if (!person) return null;
-    const [{ data: creator }, { data: packRows }, { data: serviceRows }, posts] = await Promise.all([
-      c.supabase.from("creators").select("bio, created_at").eq("id", person.id).maybeSingle(),
+    const [{ data: creator }, { data: packRows }, { data: serviceRows }, posts, feedback] = await Promise.all([
+      c.supabase.from("creators").select("bio, tags, created_at").eq("id", person.id).maybeSingle(),
       c.supabase
         .from("packs")
         .select("id, title, description, price_cents, currency, access_days, thumbnail_key, thumbnail_scan")
@@ -310,6 +398,7 @@ async function realProfile(handle: string): Promise<Profile | null> {
         .eq("status", "published")
         .order("created_at", { ascending: false }),
       realPosts({ authorId: person.id }),
+      realFeedback(person.id),
     ]);
     const packs: Pack[] = await Promise.all(
       (packRows ?? []).map(async (p) => ({
@@ -343,16 +432,39 @@ async function realProfile(handle: string): Promise<Profile | null> {
       kind: creator ? "creator" : "member",
       hue: hueFor(person.handle),
       online: false,
-      tags: [],
+      tags: (creator?.tags as string[] | null) ?? [],
       sample: false,
       bio: creator?.bio ?? "",
       joinedAt: creator?.created_at ?? new Date().toISOString(),
       posts,
       packs,
       services,
-      feedback: [],
+      feedback,
     };
   } catch {
     return null;
   }
+}
+
+type FeedbackRow = { id: string; author_id: string; rating: number; body: string; about: string; created_at: string };
+
+async function realFeedback(creatorId: string): Promise<Feedback[]> {
+  const c = await ctx();
+  if (!c) return [];
+  const { data: rows } = await c.supabase
+    .from("feedback")
+    .select("id, author_id, rating, body, about, created_at")
+    .eq("creator_id", creatorId)
+    .order("created_at", { ascending: false })
+    .limit(100)
+    .returns<FeedbackRow[]>();
+  const who = await people((rows ?? []).map((r) => r.author_id));
+  return (rows ?? []).map((r) => ({
+    id: r.id,
+    authorName: who.get(r.author_id)?.name ?? "Buyer",
+    rating: Math.min(5, Math.max(1, r.rating)) as Feedback["rating"],
+    body: r.body,
+    createdAt: r.created_at,
+    about: r.about || undefined,
+  }));
 }

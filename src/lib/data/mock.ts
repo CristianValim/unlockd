@@ -187,7 +187,7 @@ const chats: Record<string, ChatMessage[]> = {
   ],
 };
 
-export const categories = ["Photography", "Boudoir", "Film", "Cosplay", "Fantasy", "Fitness", "Men", "Lingerie", "Handmade", "Outdoors"];
+export { categories } from "./categories";
 
 /** Handles the signed-in sample viewer follows. */
 export const followingHandles = ["luna_vale", "iris_noir", "sofia_mar"];

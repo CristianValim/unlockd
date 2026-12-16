@@ -7,6 +7,7 @@ import { thumbnailUrl } from "@/lib/storage/thumbnails";
 import { hueFor } from "@/lib/data";
 import { SampleArt } from "@/components/ui/SampleArt";
 import { startConversation } from "@/app/messages/actions";
+import { FeedbackForm } from "./FeedbackForm";
 
 export const metadata = { title: "Library · Unlockd" };
 
@@ -58,6 +59,13 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const active = packRows.filter((r) => isAccessActive(r));
   const past = packRows.filter((r) => !isAccessActive(r));
   const orders = rows.filter((r) => r.services);
+  // Paid packs and delivered services the buyer hasn't reviewed yet.
+  const reviewable = rows.filter((r) => r.status === "paid" && (r.packs || r.delivered_at));
+  const { data: reviewed } = reviewable.length
+    ? await supabase.from("feedback").select("purchase_id").in("purchase_id", reviewable.map((r) => r.id))
+    : { data: [] as { purchase_id: string }[] };
+  const reviewedIds = new Set((reviewed ?? []).map((r) => r.purchase_id));
+  const toReview = reviewable.filter((r) => !reviewedIds.has(r.id)).slice(0, 10);
   const thumbs = new Map(
     await Promise.all(
       rows.map(async (r) => {
@@ -128,6 +136,27 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                       </form>
                     )}
                   </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {toReview.length > 0 && (
+        <section aria-labelledby="review-h">
+          <h2 id="review-h">Rate your purchases</h2>
+          <p className="muted" style={{ margin: "-0.4rem 0 0.9rem", fontSize: "0.875rem" }}>Your rating and name appear on the creator&apos;s Feedback tab.</p>
+          <ul className="rows">
+            {toReview.map((r) => {
+              const item = (r.packs ?? r.services)!;
+              return (
+                <li key={r.id} className="order review">
+                  <div className="order-main">
+                    <b>{item.title}</b>
+                    <span className="muted">{item.creators ? `@${item.creators.handle} · ` : ""}{r.packs ? "Pack" : "Service"}</span>
+                  </div>
+                  <FeedbackForm purchaseId={r.id} title={item.title} />
                 </li>
               );
             })}

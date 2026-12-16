@@ -1,13 +1,22 @@
 import Link from "next/link";
-import { BellOff, Heart, MessageCircle, ShoppingBag, Star, UserPlus } from "lucide-react";
+import { BellOff, Heart, MessageCircle, MessageSquareText, PackageCheck, ShoppingBag, Star, UserPlus } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { Avatar } from "@/components/ui/Avatar";
 import { getNotifications, type Notification } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
+import { MarkRead } from "./MarkRead";
 
 export const metadata = { title: "Notifications · Unlockd" };
 
-const KIND_ICON = { message: MessageCircle, sale: ShoppingBag, post: Heart, follow: UserPlus, feedback: Star } as const;
+const KIND_ICON = {
+  message: MessageCircle,
+  sale: ShoppingBag,
+  post: Heart,
+  follow: UserPlus,
+  feedback: Star,
+  comment: MessageSquareText,
+  delivered: PackageCheck,
+} as const;
 
 function Group({ title, items }: { title: string; items: Notification[] }) {
   if (items.length === 0) return null;
@@ -48,6 +57,7 @@ export default async function NotificationsPage() {
       <div className="page-head">
         <h1>Notifications</h1>
       </div>
+      {items.some((n) => n.unread) && <MarkRead />}
       {items.length === 0 ? (
         <div className="empty">
           <BellOff size={28} />

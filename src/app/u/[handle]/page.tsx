@@ -1,3 +1,4 @@
+import { OnlinePill } from "@/components/presence/PresenceProvider";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -59,7 +60,7 @@ export default async function ProfilePage({
           <h1>
             {profile.name}
             {creator && <span className="pill lilac">Creator</span>}
-            {profile.online && <span className="pill live">Online</span>}
+            <OnlinePill id={profile.id} online={profile.online} />
           </h1>
           <span className="handle">@{profile.handle}</span>
           {profile.bio && <p className="bio">{profile.bio}</p>}

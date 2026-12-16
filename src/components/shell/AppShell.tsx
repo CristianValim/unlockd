@@ -6,6 +6,7 @@ import { getUnreadCount } from "@/lib/data";
 import { Avatar } from "@/components/ui/Avatar";
 import { NavLinks, type NavItem } from "./NavLinks";
 import { Wordmark } from "./Wordmark";
+import { PresenceProvider } from "@/components/presence/PresenceProvider";
 
 async function safeUser() {
   try {
@@ -59,6 +60,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     : null;
 
   return (
+    <PresenceProvider selfId={isCreator && profile ? profile.id : null}>
     <div className="shell">
       <aside className="rail">
         <Wordmark />
@@ -112,5 +114,6 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         <NavLinks items={tabbar} variant="tabbar" />
       </nav>
     </div>
+    </PresenceProvider>
   );
 }

@@ -1,9 +1,20 @@
+"use client";
+
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { ChatButton } from "@/components/ui/ChatButton";
-import type { ProfileSummary } from "@/lib/data";
+import type { ProfileSummary } from "@/lib/data/types";
+import { usePresence } from "@/components/presence/PresenceProvider";
 
-export function OnlinePanel({ people, signedIn }: { people: ProfileSummary[]; signedIn: boolean }) {
+/** Sample creators from the server plus real creators online right now, minus blocked people. */
+function useOnline(people: ProfileSummary[], hidden: string[]) {
+  const { creators } = usePresence();
+  const live = creators.filter((c) => !hidden.includes(c.handle) && !people.some((p) => p.id === c.id));
+  return [...live, ...people];
+}
+
+export function OnlinePanel({ people: initial, signedIn, hidden = [], selfId }: { people: ProfileSummary[]; signedIn: boolean; hidden?: string[]; selfId?: string | null }) {
+  const people = useOnline(initial, hidden).filter((p) => p.id !== selfId);
   return (
     <section className="panel" aria-labelledby="online-title">
       <h2 id="online-title">
@@ -30,7 +41,8 @@ export function OnlinePanel({ people, signedIn }: { people: ProfileSummary[]; si
 }
 
 /** Compact horizontal list for narrow screens, where the side panel is hidden. */
-export function OnlineStrip({ people }: { people: ProfileSummary[] }) {
+export function OnlineStrip({ people: initial, hidden = [], selfId }: { people: ProfileSummary[]; hidden?: string[]; selfId?: string | null }) {
+  const people = useOnline(initial, hidden).filter((p) => p.id !== selfId);
   if (people.length === 0) return null;
   return (
     <>

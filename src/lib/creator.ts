@@ -6,6 +6,7 @@ export type Creator = {
   id: string;
   handle: string;
   bio: string | null;
+  tags: string[] | null;
   kyc_status: "none" | "pending" | "verified" | "rejected";
 };
 
@@ -14,7 +15,7 @@ export async function requireCreator(next = "/studio") {
   const ctx = await requireUser(next);
   const { data: creator } = await ctx.supabase
     .from("creators")
-    .select("id, handle, bio, kyc_status")
+    .select("id, handle, bio, tags, kyc_status")
     .eq("id", ctx.user.id)
     .maybeSingle<Creator>();
   if (!creator) redirect("/account");
