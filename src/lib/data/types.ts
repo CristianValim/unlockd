@@ -39,6 +39,14 @@ export type Post = {
   buyersOnly: boolean;
   media: Media[];
   pack?: { id: string; title: string; priceCents: number; currency: string };
+  comments: Comment[];
+};
+
+export type Comment = {
+  id: string;
+  author: ProfileSummary;
+  body: string;
+  createdAt: string;
 };
 
 export type Pack = {

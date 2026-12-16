@@ -4,6 +4,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { SampleArt } from "@/components/ui/SampleArt";
 import { SaveButton } from "@/components/ui/SaveButton";
 import { MoreMenu } from "@/components/ui/MoreMenu";
+import { Comments } from "./Comments";
 import { formatPrice } from "@/lib/money";
 import { timeAgo } from "@/lib/format";
 import type { Post } from "@/lib/data";
@@ -54,8 +55,21 @@ function Veil({ post, lock, next }: { post: Post; lock: Exclude<Lock, "none">; n
   );
 }
 
-export function PostCard({ post, signedIn, saved, ownsIt = false }: { post: Post; signedIn: boolean; saved: boolean; ownsIt?: boolean }) {
-  const lock = lockFor(post, signedIn, ownsIt);
+export function PostCard({
+  post,
+  signedIn,
+  saved,
+  ownsIt = false,
+  myHandle = null,
+}: {
+  post: Post;
+  signedIn: boolean;
+  saved: boolean;
+  ownsIt?: boolean;
+  myHandle?: string | null;
+}) {
+  const mine = ownsIt || (!!myHandle && post.author.handle === myHandle);
+  const lock = lockFor(post, signedIn, mine);
   const path = `/u/${post.author.handle}#${post.id}`;
   const hasMedia = post.media.length > 0;
 
@@ -108,9 +122,20 @@ export function PostCard({ post, signedIn, saved, ownsIt = false }: { post: Post
       )}
 
       <footer className="post-foot">
+        {lock !== "visitor" && (
+          <Comments
+            postId={post.id}
+            postAuthor={post.author.handle}
+            initial={post.comments}
+            signedIn={signedIn}
+            canComment={lock === "none"}
+            myHandle={myHandle}
+            path={path}
+          />
+        )}
         {signedIn && <SaveButton postId={post.id} saved={saved} />}
         <span className="grow" />
-        <MoreMenu handle={post.author.handle} name={post.author.name} path={path} label="Post options" />
+        {!mine && <MoreMenu handle={post.author.handle} name={post.author.name} path={path} label="Post options" />}
       </footer>
     </article>
   );

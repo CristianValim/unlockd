@@ -35,7 +35,7 @@ export default async function ProfilePage({
   const creator = profile.kind === "creator";
   const tabs: Tab[] = creator ? ["posts", "packs", "services", "feedback"] : ["posts"];
   const tab: Tab = tabs.includes(rawTab as Tab) ? (rawTab as Tab) : "posts";
-  const own = viewer.userId === profile.id;
+  const own = viewer.userId === profile.id || viewer.me?.handle === profile.handle;
   const [following, blocked, savedIds] = await Promise.all([
     isFollowing(profile.handle),
     isBlocked(profile.handle),
@@ -77,7 +77,7 @@ export default async function ProfilePage({
                   ) : (
                     <Link href={`/login?next=/u/${profile.handle}`} className="button">Follow</Link>
                   )}
-                  {creator && <ChatButton person={profile} signedIn={viewer.signedIn} />}
+                  <ChatButton person={profile} signedIn={viewer.signedIn} />
                 </>
               )}
               <MoreMenu handle={profile.handle} name={profile.name} path={`/u/${profile.handle}`} label="Profile options" />
@@ -89,7 +89,7 @@ export default async function ProfilePage({
               {creator && <Link href="/studio" className="button secondary">Open studio</Link>}
             </div>
           )}
-          {error === "chat" && <p className="error">Chat opens once you have access to one of this creator&apos;s packs.</p>}
+          {error === "chat" && <p className="error">Couldn&apos;t open the chat. Try again in a moment.</p>}
         </div>
       </header>
 
@@ -109,12 +109,12 @@ export default async function ProfilePage({
             <FileText size={28} />
             <h3>No posts yet</h3>
             <p>{own ? "Share an update with your followers." : `When ${profile.name} posts, it shows up here.`}</p>
-            {own && creator && <Link href="/studio/posts" className="button small">Write a post</Link>}
+            {own && <Link href="/" className="button small">Write a post</Link>}
           </div>
         ) : (
           <div className="feed" style={{ maxWidth: "38rem" }}>
             {profile.posts.map((p) => (
-              <PostCard key={p.id} post={p} signedIn={viewer.signedIn} saved={savedIds.includes(p.id)} ownsIt={own} />
+              <PostCard key={p.id} post={p} signedIn={viewer.signedIn} saved={savedIds.includes(p.id)} ownsIt={own} myHandle={viewer.me?.handle ?? null} />
             ))}
           </div>
         )

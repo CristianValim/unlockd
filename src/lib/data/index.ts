@@ -1,10 +1,10 @@
 import "server-only";
 import { getCurrentUser } from "@/lib/auth";
-import { categories, sample } from "./mock";
+import { categories, sample, store } from "./mock";
 import { readPref } from "./prefs";
-import type { ChatMessage, Earnings, Notification, Pack, Post, Profile, ProfileSummary } from "./types";
+import type { ChatMessage, Comment, Earnings, Notification, Pack, Post, Profile, ProfileSummary } from "./types";
 
-export type { ChatMessage, Earnings, Feedback, Media, Notification, Pack, Payout, Post, Profile, ProfileSummary, Sale, Service } from "./types";
+export type { ChatMessage, Comment, Earnings, Feedback, Media, Notification, Pack, Payout, Post, Profile, ProfileSummary, Sale, Service } from "./types";
 
 /**
  * One place for the pages to read from. Real Supabase rows come first; sample
@@ -16,14 +16,31 @@ export type Viewer = {
   signedIn: boolean;
   userId: string | null;
   isCreator: boolean;
+  /** The viewer as an author of posts and comments. */
+  me: ProfileSummary | null;
 };
 
 export async function getViewer(): Promise<Viewer> {
   try {
-    const { user, profile } = await getCurrentUser();
-    return { signedIn: !!user, userId: user?.id ?? null, isCreator: !!profile && profile.role !== "buyer" };
+    const { supabase, user, profile } = await getCurrentUser();
+    if (!user || !profile) return { signedIn: false, userId: null, isCreator: false, me: null };
+    const isCreator = profile.role !== "buyer";
+    let handle: string | null = null;
+    if (isCreator) {
+      const { data } = await supabase.from("creators").select("handle").eq("id", user.id).maybeSingle();
+      handle = data?.handle ?? null;
+    }
+    // Members have no handle yet (see supabase/drafts/0006_social.sql); derive a stable one.
+    handle ??= `member_${user.id.replace(/-/g, "").slice(0, 8)}`;
+    const name = profile.display_name || handle;
+    return {
+      signedIn: true,
+      userId: user.id,
+      isCreator,
+      me: { id: user.id, handle, name, kind: isCreator ? "creator" : "member", hue: hueFor(handle), online: true, tags: [], sample: false },
+    };
   } catch {
-    return { signedIn: false, userId: null, isCreator: false };
+    return { signedIn: false, userId: null, isCreator: false, me: null };
   }
 }
 
@@ -62,6 +79,7 @@ function mapRealPost(row: RealPostRow): Post | null {
     pack: row.pack_id && row.packs
       ? { id: row.pack_id, title: row.packs.title, priceCents: row.packs.price_cents, currency: row.packs.currency }
       : undefined,
+    comments: [],
   };
 }
 
@@ -83,9 +101,37 @@ async function realPosts(filter?: { creatorId: string }): Promise<Post[]> {
 
 export async function getFeed(): Promise<Post[]> {
   const [real, blocked] = await Promise.all([realPosts(), readPref("blocked")]);
-  return [...real, ...sample.posts]
+  return [...store.posts, ...real, ...sample.posts]
     .filter((p) => !blocked.includes(p.author.handle))
+    .map((p) => ({
+      ...p,
+      // Comments from blocked people are hidden too.
+      comments: [...p.comments, ...(store.comments[p.id] ?? [])].filter((c) => !blocked.includes(c.author.handle)),
+    }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Session-only until posts accept member authors in Supabase. */
+export async function addPost(author: ProfileSummary, input: { body: string; adult: boolean }): Promise<Post> {
+  const post: Post = {
+    id: `local-post-${crypto.randomUUID()}`,
+    author,
+    body: input.body,
+    createdAt: new Date().toISOString(),
+    adult: input.adult,
+    buyersOnly: false,
+    media: [],
+    comments: [],
+  };
+  store.posts.unshift(post);
+  return post;
+}
+
+/** Session-only until the comments table exists. */
+export async function addComment(author: ProfileSummary, postId: string, body: string): Promise<Comment> {
+  const c: Comment = { id: `local-comment-${crypto.randomUUID()}`, author, body, createdAt: new Date().toISOString() };
+  (store.comments[postId] ??= []).push(c);
+  return c;
 }
 
 export async function getFollowingFeed(): Promise<Post[]> {
@@ -125,7 +171,7 @@ export async function getEarnings(): Promise<Earnings> {
 }
 
 export async function getSampleChat(handle: string): Promise<{ person: ProfileSummary; messages: ChatMessage[] } | null> {
-  const person = sample.people.find((p) => p.handle === handle);
+  const person = sample.people.find((p) => p.handle === handle) ?? store.posts.find((p) => p.author.handle === handle)?.author;
   if (!person) return null;
   return { person, messages: sample.chat(handle) };
 }
@@ -152,7 +198,17 @@ export async function getOnlineCreators(): Promise<ProfileSummary[]> {
 export async function getProfile(handle: string): Promise<Profile | null> {
   const clean = handle.toLowerCase();
   const real = await realCreatorProfile(clean);
-  return real ?? sample.profile(clean);
+  const found = real ?? sample.profile(clean) ?? localAuthorProfile(clean);
+  if (!found) return null;
+  // Posts written in this session show on their author's profile too.
+  const feed = await getFeed();
+  return { ...found, posts: feed.filter((p) => p.author.handle === clean) };
+}
+
+function localAuthorProfile(handle: string): Profile | null {
+  const post = store.posts.find((p) => p.author.handle === handle);
+  if (!post) return null;
+  return { ...post.author, bio: "", joinedAt: post.createdAt, posts: [], packs: [], services: [], feedback: [] };
 }
 
 async function realCreatorProfile(handle: string): Promise<Profile | null> {

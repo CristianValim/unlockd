@@ -3,7 +3,7 @@ import { MessageCircle } from "lucide-react";
 import { startConversation } from "@/app/messages/actions";
 import type { ProfileSummary } from "@/lib/data";
 
-/** Opens a chat with a creator. Sample creators open a preview chat; real ones use the existing chat. */
+/** Opens a chat with anyone. Sample people and members open a preview chat until chat between any two accounts is in the database. */
 export function ChatButton({
   person,
   signedIn,
@@ -22,12 +22,12 @@ export function ChatButton({
 
   if (!signedIn) {
     return (
-      <Link href={`/login?next=${encodeURIComponent(person.sample ? target : `/u/${person.handle}`)}`} className={`button ${cls}`} aria-label={label}>
+      <Link href={`/login?next=${encodeURIComponent(person.sample || person.kind === "member" ? target : `/u/${person.handle}`)}`} className={`button ${cls}`} aria-label={label}>
         {content}
       </Link>
     );
   }
-  if (person.sample) {
+  if (person.sample || person.kind === "member") {
     return (
       <Link href={target} className={`button ${cls}`} aria-label={label}>
         {content}

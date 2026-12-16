@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Users } from "lucide-react";
 import { PostCard } from "@/components/feed/PostCard";
 import { OnlinePanel, OnlineStrip } from "@/components/feed/OnlineNow";
+import { Composer } from "@/components/feed/Composer";
 import { getFeed, getFollowingFeed, getOnlineCreators, getSavedIds, getViewer } from "@/lib/data";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -33,6 +34,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
           </div>
         )}
 
+        {viewer.me && !following && <Composer me={viewer.me} />}
+
         {posts.length === 0 ? (
           <div className="empty">
             <Users size={28} />
@@ -43,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         ) : (
           <div className="feed">
             {posts.map((p) => (
-              <PostCard key={p.id} post={p} signedIn={viewer.signedIn} saved={savedIds.includes(p.id)} ownsIt={p.author.id === viewer.userId} />
+              <PostCard key={p.id} post={p} signedIn={viewer.signedIn} saved={savedIds.includes(p.id)} ownsIt={p.author.id === viewer.userId} myHandle={viewer.me?.handle ?? null} />
             ))}
           </div>
         )}

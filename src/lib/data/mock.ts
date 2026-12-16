@@ -1,4 +1,4 @@
-import type { ChatMessage, Earnings, Feedback, Notification, Pack, Post, Profile, ProfileSummary, Service } from "./types";
+import type { ChatMessage, Comment, Earnings, Feedback, Notification, Pack, Post, Profile, ProfileSummary, Service } from "./types";
 
 /**
  * Sample data shown until each part is wired to Supabase.
@@ -86,6 +86,7 @@ function post(handle: string, minutes: number, body: string, opts: Partial<Omit<
     buyersOnly: opts.buyersOnly ?? false,
     media: opts.media ?? [],
     pack: opts.pack,
+    comments: [],
   };
 }
 
@@ -106,6 +107,32 @@ const posts: Post[] = [
   post("nina_porto", 1500, "Back from a break. New pack coming Friday.", { adult: true, media: [img(120, 1)] }),
   post("iris_noir", 2100, "Quick tease is refreshed for December.", { adult: true, buyersOnly: true, media: [img(64)], pack: packRef(packs.iris_noir[1]) }),
 ];
+
+let cseq = 0;
+function comment(handle: string, minutes: number, body: string): Comment {
+  cseq += 1;
+  return { id: `sample-comment-${cseq}`, author: byHandle(handle), body, createdAt: minutesAgo(minutes) };
+}
+
+const sampleComments: Record<string, Comment[]> = {
+  "sample-post-1": [
+    comment("ricardo_m", 9, "That light is unreal. Bought it already."),
+    comment("ana_b", 6, "Graça rooftops are the best in Lisbon."),
+    comment("luna_vale", 3, "Thank you both!"),
+  ],
+  "sample-post-2": [comment("ana_b", 40, "Wednesday Addams?"), comment("marco_rei", 31, "A very tired Batman.")],
+  "sample-post-4": [comment("sofia_mar", 120, "This made my day. Thank you Ana!")],
+  "sample-post-9": [comment("alba_rio", 880, "I shoot on a Pentax K1000, mostly Portra 400."), comment("luna_vale", 860, "Same, plus some Cinestill at night.")],
+};
+for (const p of posts) p.comments = sampleComments[p.id] ?? [];
+
+/**
+ * Posts and comments written in this session. Kept in server memory only:
+ * they disappear when the server restarts. Replaced by Supabase inserts later.
+ */
+type Store = { posts: Post[]; comments: Record<string, Comment[]> };
+const g = globalThis as unknown as { __unlockdStore?: Store };
+export const store: Store = (g.__unlockdStore ??= { posts: [], comments: {} });
 
 const bios: Record<string, { bio: string; location?: string; joined: number }> = {
   luna_vale: { bio: "Photographer and model in Lisbon. Warm light, film grain, slow evenings.", location: "Lisbon, PT", joined: 420 },
