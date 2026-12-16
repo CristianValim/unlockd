@@ -26,3 +26,9 @@ export function parseAccessDays(input: string | null | undefined): AccessDays | 
   if (!Number.isInteger(n) || n < 1 || n > MAX_ACCESS_DAYS) return undefined;
   return n;
 }
+
+/** Compact label for cards and lists. */
+export function formatAccessShort(days: AccessDays): string {
+  if (days === null) return "Unlimited access";
+  return days === 1 ? "1-day access" : `${days}-day access`;
+}

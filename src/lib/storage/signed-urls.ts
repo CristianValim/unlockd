@@ -1,5 +1,5 @@
 import "server-only";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { requireEnv } from "@/lib/env";
 
@@ -41,4 +41,18 @@ export function signedUploadUrl(storageKey: string, contentType: string): Promis
     new PutObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey, ContentType: contentType }),
     { expiresIn: 600 },
   );
+}
+
+/** Size and type of an uploaded object, or null if it does not exist. */
+export async function headObject(storageKey: string): Promise<{ size: number; contentType?: string } | null> {
+  try {
+    const res = await s3().send(new HeadObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey }));
+    return { size: res.ContentLength ?? 0, contentType: res.ContentType };
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteObject(storageKey: string): Promise<void> {
+  await s3().send(new DeleteObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey }));
 }

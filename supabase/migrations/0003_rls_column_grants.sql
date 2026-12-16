@@ -35,3 +35,13 @@ grant update (title, description, price_cents, access_days, status) on packs to 
 
 -- Item rows are created server-side together with their upload URL.
 drop policy pack_items_insert_own on pack_items;
+
+-- Buyers keep seeing packs they paid for (e.g. in their library) even if later unpublished.
+-- security definer avoids recursion with the purchases policy, which reads packs.
+create function has_purchased(p_pack uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from purchases where pack_id = p_pack and buyer_id = auth.uid() and status = 'paid'
+  );
+$$;
+create policy packs_select_buyers on packs for select using (has_purchased(id));
