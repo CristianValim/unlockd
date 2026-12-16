@@ -8,15 +8,24 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { startAgeVerification } from "@/lib/compliance/age-verification";
 import type { FormState } from "@/app/(auth)/actions";
 
-const DisplayName = z.object({ display_name: z.string().trim().min(1).max(50) });
+const ProfileFields = z.object({
+  display_name: z.string().trim().min(1, "Display name must be 1 to 50 characters").max(50, "Display name must be 1 to 50 characters"),
+  handle: z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,30}$/, "Username: 3 to 30 lowercase letters, digits or _"),
+});
 
 export async function updateProfile(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { supabase, user } = await requireUser("/account");
-  const parsed = DisplayName.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: "Display name must be 1 to 50 characters" };
-  const { error } = await supabase.from("profiles").update(parsed.data).eq("id", user.id);
+  const { supabase, user, profile } = await requireUser("/account");
+  const parsed = ProfileFields.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const { error } = await supabase.from("profiles").update({ display_name: parsed.data.display_name }).eq("id", user.id);
   if (error) return { error: "Could not save" };
-  revalidatePath("/account");
+  // Creators keep their handle on the creators row (a trigger copies it to profiles).
+  const { error: handleError } =
+    profile.role === "buyer"
+      ? await supabase.from("profiles").update({ handle: parsed.data.handle }).eq("id", user.id)
+      : await supabase.from("creators").update({ handle: parsed.data.handle }).eq("id", user.id);
+  if (handleError) return { error: handleError.code === "23505" ? "That username is taken" : "Could not save the username" };
+  revalidatePath("/", "layout");
   return { message: "Saved" };
 }
 

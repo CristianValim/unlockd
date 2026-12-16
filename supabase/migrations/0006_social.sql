@@ -1,14 +1,49 @@
--- DRAFT, NOT APPLIED. Move to supabase/migrations/ only after review and the owner's OK.
---
 -- Decided 2026-12-16: any signed-in account can chat with any other account, and
 -- every account (not only creators) can post to the feed and comment on posts.
 -- Blocking must stop messages and comments in both directions; reports can target
 -- comments and messages.
 
 -- Handles for every account -----------------------------------------------------
+-- New accounts get member_<8 hex>; creators keep their creator handle in sync.
 alter table profiles add column handle text unique check (handle ~ '^[a-z0-9_]{3,30}$');
 update profiles p set handle = c.handle from creators c where c.id = p.id;
-grant update (handle) on profiles to authenticated;
+
+-- member_ plus 8 hex characters of the id; a random suffix on the rare clash.
+create function new_member_handle(p_id uuid) returns text
+language plpgsql volatile set search_path = public as $$
+declare
+  candidate text := 'member_' || left(replace(p_id::text, '-', ''), 8);
+begin
+  while exists (select 1 from profiles where handle = candidate) loop
+    candidate := 'member_' || left(md5(random()::text), 10);
+  end loop;
+  return candidate;
+end $$;
+
+do $$
+declare r record;
+begin
+  for r in select id from profiles where handle is null loop
+    update profiles set handle = new_member_handle(r.id) where id = r.id;
+  end loop;
+end $$;
+alter table profiles alter column handle set not null;
+
+create or replace function handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into profiles (id, handle) values (new.id, new_member_handle(new.id));
+  return new;
+end $$;
+
+create function sync_creator_handle() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  update profiles set handle = new.handle where id = new.id;
+  return new;
+end $$;
+create trigger creators_handle_sync after insert or update of handle on creators
+  for each row execute function sync_creator_handle();
 
 -- Blocks ------------------------------------------------------------------------
 create table blocks (
@@ -180,7 +215,44 @@ grant all on comments, follows, saved_posts, blocks to service_role;
 
 alter publication supabase_realtime add table comments;
 
--- Still to decide before applying:
--- * Rate limits for new accounts (posts, comments, first messages), e.g. a trigger
---   counting rows in the last hour, to keep spam down now that chat is open to all.
--- * Moderation of member posts with media: same CSAM scan as pack items.
+-- Rate limits ------------------------------------------------------------------------
+-- Chat and posting are open to every account, so cap how much one account can send
+-- per hour. Accounts younger than 7 days get the lower limit. Admins are exempt.
+create function enforce_rate_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  actor uuid := auth.uid();
+  is_new boolean;
+  recent integer;
+  cap integer;
+begin
+  if actor is null or is_admin() then return new; end if;
+  select created_at > now() - interval '7 days' into is_new from profiles where id = actor;
+  if TG_TABLE_NAME = 'posts' then
+    select count(*) into recent from posts where author_id = actor and created_at > now() - interval '1 hour';
+    cap := case when is_new then 5 else 20 end;
+  elsif TG_TABLE_NAME = 'comments' then
+    select count(*) into recent from comments where author_id = actor and created_at > now() - interval '1 hour';
+    cap := case when is_new then 20 else 100 end;
+  elsif TG_TABLE_NAME = 'conversations' then
+    select count(*) into recent from conversations where user_a = actor and created_at > now() - interval '1 hour';
+    cap := case when is_new then 5 else 30 end;
+  elsif TG_TABLE_NAME = 'messages' then
+    select count(*) into recent from messages where sender_id = actor and created_at > now() - interval '1 hour';
+    cap := case when is_new then 60 else 300 end;
+  else
+    return new;
+  end if;
+  if recent >= cap then
+    raise exception 'rate_limited' using errcode = 'P0001', hint = 'Too many in the last hour. Try again later.';
+  end if;
+  return new;
+end $$;
+create trigger posts_rate_limit before insert on posts for each row execute function enforce_rate_limit();
+create trigger comments_rate_limit before insert on comments for each row execute function enforce_rate_limit();
+create trigger conversations_rate_limit before insert on conversations for each row execute function enforce_rate_limit();
+create trigger messages_rate_limit before insert on messages for each row execute function enforce_rate_limit();
+create index comments_author_idx on comments (author_id, created_at desc);
+create index messages_sender_idx on messages (sender_id, created_at desc);
+
+-- Not covered yet: media in member posts (needs the same CSAM scan as pack items).

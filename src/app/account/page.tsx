@@ -8,7 +8,8 @@ export const metadata = { title: "Account · Unlockd" };
 const AGE_LABEL = { none: "Not verified", pending: "Pending", verified: "Verified", rejected: "Rejected" } as const;
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ age?: string }> }) {
-  const { user, profile } = await requireUser("/account");
+  const { supabase, user, profile } = await requireUser("/account");
+  const { data: me } = await supabase.from("public_profiles").select("handle").eq("id", user.id).maybeSingle();
   const { age } = await searchParams;
 
   return (
@@ -18,7 +19,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
       <section>
         <h2>Profile</h2>
-        <ProfileForm displayName={profile.display_name ?? ""} />
+        <ProfileForm displayName={profile.display_name ?? ""} handle={(me?.handle as string | undefined) ?? ""} />
       </section>
 
       <section>

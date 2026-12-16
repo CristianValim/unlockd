@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SendHorizontal } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+
+const fmt = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 export type Message = { id: string; sender_id: string; body: string; created_at: string };
 
@@ -52,7 +55,7 @@ export function ChatThread({
       .select("id, sender_id, body, created_at")
       .single();
     if (error) {
-      setError("Message not sent");
+      setError(error.message.includes("rate_limited") ? "You've sent a lot of messages in the last hour. Try again later." : "Message not sent. Try again.");
       return;
     }
     setDraft("");
@@ -60,23 +63,39 @@ export function ChatThread({
   }
 
   return (
-    <div className="stack">
-      <div className="chat">
+    <>
+      <div className="chat" aria-live="polite">
+        {messages.length === 0 && <p className="muted" style={{ textAlign: "center" }}>No messages yet. Say hello.</p>}
         {messages.map((m) => (
-          <div key={m.id} className={`bubble ${m.sender_id === userId ? "mine" : ""}`}>{m.body}</div>
+          <div key={m.id} className={`bubble ${m.sender_id === userId ? "mine" : ""}`}>
+            {m.body}
+            <time dateTime={m.created_at}>{fmt(m.created_at)}</time>
+          </div>
         ))}
-        {messages.length === 0 && <p className="muted">No messages yet.</p>}
         <div ref={bottom} />
       </div>
       {canSend ? (
-        <form onSubmit={send} className="row" style={{ flexWrap: "nowrap" }}>
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={4000} placeholder="Write a message" style={{ flex: 1 }} />
-          <button type="submit">Send</button>
+        <form onSubmit={send} className="composer">
+          <label htmlFor="msg" className="sr-only">Message</label>
+          <textarea
+            id="msg"
+            rows={1}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) send(e);
+            }}
+            maxLength={4000}
+            placeholder="Write a message"
+          />
+          <button type="submit" className="icon-btn" style={{ background: "var(--lilac)", color: "var(--lilac-ink)", width: "2.75rem", height: "2.75rem" }} aria-label="Send" disabled={!draft.trim()}>
+            <SendHorizontal size={18} />
+          </button>
         </form>
       ) : (
-        <p className="muted">You can reply again once you have active access to one of this creator&apos;s packs.</p>
+        <p className="muted composer">This chat is closed because one of you blocked the other.</p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
-    </div>
+    </>
   );
 }

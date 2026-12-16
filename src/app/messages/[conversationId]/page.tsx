@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { Avatar } from "@/components/ui/Avatar";
+import { MoreMenu } from "@/components/ui/MoreMenu";
+import { hueFor } from "@/lib/data";
 import { ChatThread, type Message } from "./ChatThread";
 
 export const metadata = { title: "Conversation · Unlockd" };
@@ -11,13 +15,13 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
 
   const { data: conversation } = await supabase
     .from("conversations")
-    .select("id, buyer_id, creator_id, creators(handle)")
+    .select("id, user_a, user_b")
     .eq("id", conversationId)
     .maybeSingle();
   if (!conversation) notFound();
 
-  const isCreator = conversation.creator_id === user.id;
-  const [{ data: messages }, { data: buyer }, { data: canBuyerSend }] = await Promise.all([
+  const otherId = conversation.user_a === user.id ? conversation.user_b : conversation.user_a;
+  const [{ data: messages }, { data: other }, { data: blocked }] = await Promise.all([
     supabase
       .from("messages")
       .select("id, sender_id, body, created_at")
@@ -25,18 +29,27 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
       .order("created_at")
       .limit(500)
       .returns<Message[]>(),
-    supabase.from("public_profiles").select("display_name").eq("id", conversation.buyer_id).maybeSingle(),
-    isCreator ? Promise.resolve({ data: true }) : supabase.rpc("has_bought_from", { p_creator: conversation.creator_id }),
+    supabase.from("public_profiles").select("display_name, handle").eq("id", otherId).maybeSingle(),
+    supabase.rpc("is_blocked_between", { a: user.id, b: otherId }),
   ]);
 
-  const creator = conversation.creators as unknown as { handle: string } | null;
-  const title = isCreator ? buyer?.display_name || "Buyer" : `@${creator?.handle ?? "creator"}`;
+  const handle = other?.handle ?? "account";
+  const name = other?.display_name || `@${handle}`;
 
   return (
-    <main className="stack">
-      <p><Link href="/messages">← Messages</Link></p>
-      <h1>{title}</h1>
-      <ChatThread conversationId={conversation.id} userId={user.id} initial={messages ?? []} canSend={Boolean(canBuyerSend)} />
+    <main className="chat-page">
+      <header className="chat-head">
+        <Link href="/messages" className="button icon-btn" aria-label="Back to messages"><ArrowLeft size={20} /></Link>
+        <Avatar person={{ name, hue: hueFor(handle), online: false, handle }} link />
+        <Link href={`/u/${handle}`} className="who">
+          <b>{name}</b>
+          <span>@{handle}</span>
+        </Link>
+        <div className="end">
+          <MoreMenu handle={handle} name={name} path={`/u/${handle}`} label="Chat options" />
+        </div>
+      </header>
+      <ChatThread conversationId={conversation.id} userId={user.id} initial={messages ?? []} canSend={!blocked} />
     </main>
   );
 }

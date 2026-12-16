@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { categories, sample, store } from "./mock";
 import { readPref } from "./prefs";
@@ -20,80 +21,135 @@ export type Viewer = {
   me: ProfileSummary | null;
 };
 
-export async function getViewer(): Promise<Viewer> {
+/** One auth lookup per request, however many readers ask. */
+const ctx = cache(async () => {
   try {
-    const { supabase, user, profile } = await getCurrentUser();
-    if (!user || !profile) return { signedIn: false, userId: null, isCreator: false, me: null };
-    const isCreator = profile.role !== "buyer";
-    let handle: string | null = null;
-    if (isCreator) {
-      const { data } = await supabase.from("creators").select("handle").eq("id", user.id).maybeSingle();
-      handle = data?.handle ?? null;
-    }
-    // Members have no handle yet (see supabase/drafts/0006_social.sql); derive a stable one.
-    handle ??= `member_${user.id.replace(/-/g, "").slice(0, 8)}`;
-    const name = profile.display_name || handle;
-    return {
-      signedIn: true,
-      userId: user.id,
-      isCreator,
-      me: { id: user.id, handle, name, kind: isCreator ? "creator" : "member", hue: hueFor(handle), online: true, tags: [], sample: false },
-    };
+    return await getCurrentUser();
   } catch {
-    return { signedIn: false, userId: null, isCreator: false, me: null };
+    return null;
   }
-}
+});
 
-function hueFor(text: string): number {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isRealId = (id: string) => UUID.test(id);
+
+export const getViewer = cache(async (): Promise<Viewer> => {
+  const c = await ctx();
+  if (!c?.user || !c.profile) return { signedIn: false, userId: null, isCreator: false, me: null };
+  const isCreator = c.profile.role !== "buyer";
+  const { data } = await c.supabase.from("public_profiles").select("handle").eq("id", c.user.id).maybeSingle();
+  const handle: string = data?.handle ?? `member_${c.user.id.replace(/-/g, "").slice(0, 8)}`;
+  return {
+    signedIn: true,
+    userId: c.user.id,
+    isCreator,
+    me: {
+      id: c.user.id,
+      handle,
+      name: c.profile.display_name || handle,
+      kind: isCreator ? "creator" : "member",
+      hue: hueFor(handle),
+      online: true,
+      tags: [],
+      sample: false,
+    },
+  };
+});
+
+export function hueFor(text: string): number {
   let h = 0;
   for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return h;
 }
 
-type RealPostRow = {
+type PostRow = {
   id: string;
   body: string;
   visibility: "public" | "buyers";
+  adult: boolean;
   created_at: string;
   pack_id: string | null;
-  creator_id: string;
-  creators: { handle: string } | null;
+  author_id: string;
+  creator_id: string | null;
   packs: { title: string; price_cents: number; currency: string } | null;
 };
+type CommentRow = { id: string; post_id: string; author_id: string; body: string; created_at: string };
+type PersonRow = { id: string; display_name: string | null; handle: string };
 
-function realAuthor(id: string, handle: string): ProfileSummary {
-  return { id, handle, name: handle, kind: "creator", hue: hueFor(handle), online: false, tags: [], sample: false };
+/** Public names and handles for a set of account ids, plus which of them are creators. */
+async function people(ids: string[]): Promise<Map<string, ProfileSummary>> {
+  const c = await ctx();
+  const unique = [...new Set(ids)];
+  if (!c || unique.length === 0) return new Map();
+  const [{ data: rows }, { data: creators }] = await Promise.all([
+    c.supabase.from("public_profiles").select("id, display_name, handle").in("id", unique).returns<PersonRow[]>(),
+    c.supabase.from("creators").select("id").in("id", unique),
+  ]);
+  const creatorIds = new Set((creators ?? []).map((r) => r.id));
+  return new Map(
+    (rows ?? []).map((r) => [
+      r.id,
+      {
+        id: r.id,
+        handle: r.handle,
+        name: r.display_name || r.handle,
+        kind: creatorIds.has(r.id) ? "creator" : "member",
+        hue: hueFor(r.handle),
+        online: false,
+        tags: [],
+        sample: false,
+      } satisfies ProfileSummary,
+    ]),
+  );
 }
 
-function mapRealPost(row: RealPostRow): Post | null {
-  if (!row.creators) return null;
-  return {
-    id: row.id,
-    author: realAuthor(row.creator_id, row.creators.handle),
-    body: row.body,
-    createdAt: row.created_at,
-    // Everything on Unlockd is adults-only until posts carry their own flag.
-    adult: true,
-    buyersOnly: row.visibility === "buyers",
-    media: [],
-    pack: row.pack_id && row.packs
-      ? { id: row.pack_id, title: row.packs.title, priceCents: row.packs.price_cents, currency: row.packs.currency }
-      : undefined,
-    comments: [],
-  };
-}
-
-async function realPosts(filter?: { creatorId: string }): Promise<Post[]> {
+/** Posts from Supabase. RLS already hides posts and comments across blocks. */
+async function realPosts(filter?: { authorId: string }): Promise<Post[]> {
+  const c = await ctx();
+  if (!c) return [];
   try {
-    const { supabase } = await getCurrentUser();
-    let query = supabase
+    let query = c.supabase
       .from("posts")
-      .select("id, body, visibility, created_at, pack_id, creator_id, creators(handle), packs(title, price_cents, currency)")
+      .select("id, body, visibility, adult, created_at, pack_id, author_id, creator_id, packs(title, price_cents, currency)")
       .order("created_at", { ascending: false })
-      .limit(30);
-    if (filter) query = query.eq("creator_id", filter.creatorId);
-    const { data } = await query.returns<RealPostRow[]>();
-    return (data ?? []).map(mapRealPost).filter((p): p is Post => p !== null);
+      .limit(50);
+    if (filter) query = query.eq("author_id", filter.authorId);
+    const { data: rows, error } = await query.returns<PostRow[]>();
+    if (error || !rows?.length) return [];
+    const { data: commentRows } = await c.supabase
+      .from("comments")
+      .select("id, post_id, author_id, body, created_at")
+      .in("post_id", rows.map((r) => r.id))
+      .order("created_at")
+      .returns<CommentRow[]>();
+    const who = await people([...rows.map((r) => r.author_id), ...(commentRows ?? []).map((r) => r.author_id)]);
+    const commentsByPost = new Map<string, Comment[]>();
+    for (const r of commentRows ?? []) {
+      const author = who.get(r.author_id);
+      if (!author) continue;
+      const list = commentsByPost.get(r.post_id) ?? [];
+      list.push({ id: r.id, author, body: r.body, createdAt: r.created_at });
+      commentsByPost.set(r.post_id, list);
+    }
+    return rows.flatMap((r): Post[] => {
+      const author = who.get(r.author_id);
+      if (!author) return [];
+      return [
+        {
+          id: r.id,
+          author,
+          body: r.body,
+          createdAt: r.created_at,
+          adult: r.adult,
+          buyersOnly: r.visibility === "buyers",
+          media: [],
+          pack: r.pack_id && r.packs
+            ? { id: r.pack_id, title: r.packs.title, priceCents: r.packs.price_cents, currency: r.packs.currency }
+            : undefined,
+          comments: commentsByPost.get(r.id) ?? [],
+        },
+      ];
+    });
   } catch {
     return [];
   }
@@ -101,37 +157,58 @@ async function realPosts(filter?: { creatorId: string }): Promise<Post[]> {
 
 export async function getFeed(): Promise<Post[]> {
   const [real, blocked] = await Promise.all([realPosts(), readPref("blocked")]);
-  return [...store.posts, ...real, ...sample.posts]
+  return [...real, ...sample.posts]
     .filter((p) => !blocked.includes(p.author.handle))
     .map((p) => ({
       ...p,
-      // Comments from blocked people are hidden too.
+      // Comments added to sample posts live in server memory; blocked people's comments are hidden.
       comments: [...p.comments, ...(store.comments[p.id] ?? [])].filter((c) => !blocked.includes(c.author.handle)),
     }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** Session-only until posts accept member authors in Supabase. */
-export async function addPost(author: ProfileSummary, input: { body: string; adult: boolean }): Promise<Post> {
-  const post: Post = {
-    id: `local-post-${crypto.randomUUID()}`,
-    author,
-    body: input.body,
-    createdAt: new Date().toISOString(),
-    adult: input.adult,
-    buyersOnly: false,
-    media: [],
-    comments: [],
-  };
-  store.posts.unshift(post);
-  return post;
+export type WriteResult<T> = { ok: true; value: T } | { ok: false; error: string };
+
+function writeError(message: string, fallback: string): string {
+  return message.includes("rate_limited") ? "You've posted a lot in the last hour. Try again later." : fallback;
 }
 
-/** Session-only until the comments table exists. */
-export async function addComment(author: ProfileSummary, postId: string, body: string): Promise<Comment> {
-  const c: Comment = { id: `local-comment-${crypto.randomUUID()}`, author, body, createdAt: new Date().toISOString() };
-  (store.comments[postId] ??= []).push(c);
-  return c;
+export async function addPost(input: { body: string; adult: boolean }): Promise<WriteResult<string>> {
+  const c = await ctx();
+  const viewer = await getViewer();
+  if (!c || !viewer.me) return { ok: false, error: "Sign in to post." };
+  const { data, error } = await c.supabase
+    .from("posts")
+    .insert({
+      author_id: viewer.me.id,
+      creator_id: viewer.isCreator ? viewer.me.id : null,
+      body: input.body,
+      adult: input.adult,
+      visibility: "public",
+    })
+    .select("id")
+    .single();
+  if (error) return { ok: false, error: writeError(error.message, "Couldn't publish your post. Try again.") };
+  return { ok: true, value: data.id };
+}
+
+export async function addComment(postId: string, body: string): Promise<WriteResult<Comment>> {
+  const c = await ctx();
+  const viewer = await getViewer();
+  if (!c || !viewer.me) return { ok: false, error: "Sign in to comment." };
+  if (!isRealId(postId)) {
+    // Sample posts aren't in the database; keep their comments in server memory.
+    const comment: Comment = { id: `local-comment-${crypto.randomUUID()}`, author: viewer.me, body, createdAt: new Date().toISOString() };
+    (store.comments[postId] ??= []).push(comment);
+    return { ok: true, value: comment };
+  }
+  const { data, error } = await c.supabase
+    .from("comments")
+    .insert({ post_id: postId, author_id: viewer.me.id, body })
+    .select("id, created_at")
+    .single();
+  if (error) return { ok: false, error: writeError(error.message, "Couldn't post your comment. If one of you blocked the other, comments are closed.") };
+  return { ok: true, value: { id: data.id, author: viewer.me, body, createdAt: data.created_at } };
 }
 
 export async function getFollowingFeed(): Promise<Post[]> {
@@ -171,7 +248,7 @@ export async function getEarnings(): Promise<Earnings> {
 }
 
 export async function getSampleChat(handle: string): Promise<{ person: ProfileSummary; messages: ChatMessage[] } | null> {
-  const person = sample.people.find((p) => p.handle === handle) ?? store.posts.find((p) => p.author.handle === handle)?.author;
+  const person = sample.people.find((p) => p.handle === handle);
   if (!person) return null;
   return { person, messages: sample.chat(handle) };
 }
@@ -197,37 +274,35 @@ export async function getOnlineCreators(): Promise<ProfileSummary[]> {
 
 export async function getProfile(handle: string): Promise<Profile | null> {
   const clean = handle.toLowerCase();
-  const real = await realCreatorProfile(clean);
-  const found = real ?? sample.profile(clean) ?? localAuthorProfile(clean);
+  const found = (await realProfile(clean)) ?? sample.profile(clean);
   if (!found) return null;
-  // Posts written in this session show on their author's profile too.
-  const feed = await getFeed();
-  return { ...found, posts: feed.filter((p) => p.author.handle === clean) };
+  // Sample profiles get their comments from the feed (which merges in-memory ones).
+  if (found.sample) {
+    const feed = await getFeed();
+    return { ...found, posts: feed.filter((p) => p.author.handle === clean) };
+  }
+  return found;
 }
 
-function localAuthorProfile(handle: string): Profile | null {
-  const post = store.posts.find((p) => p.author.handle === handle);
-  if (!post) return null;
-  return { ...post.author, bio: "", joinedAt: post.createdAt, posts: [], packs: [], services: [], feedback: [] };
-}
-
-async function realCreatorProfile(handle: string): Promise<Profile | null> {
+async function realProfile(handle: string): Promise<Profile | null> {
+  const c = await ctx();
+  if (!c) return null;
   try {
-    const { supabase } = await getCurrentUser();
-    const { data: creator } = await supabase
-      .from("creators")
-      .select("id, handle, bio, created_at")
+    const { data: person } = await c.supabase
+      .from("public_profiles")
+      .select("id, display_name, handle")
       .eq("handle", handle)
-      .maybeSingle();
-    if (!creator) return null;
-    const [{ data: packRows }, posts] = await Promise.all([
-      supabase
+      .maybeSingle<PersonRow>();
+    if (!person) return null;
+    const [{ data: creator }, { data: packRows }, posts] = await Promise.all([
+      c.supabase.from("creators").select("bio, created_at").eq("id", person.id).maybeSingle(),
+      c.supabase
         .from("packs")
         .select("id, title, description, price_cents, currency, access_days")
-        .eq("creator_id", creator.id)
+        .eq("creator_id", person.id)
         .eq("status", "published")
         .order("created_at", { ascending: false }),
-      realPosts({ creatorId: creator.id }),
+      realPosts({ authorId: person.id }),
     ]);
     const packs: Pack[] = (packRows ?? []).map((p, i) => ({
       id: p.id,
@@ -240,9 +315,16 @@ async function realCreatorProfile(handle: string): Promise<Profile | null> {
       coverSeed: hueFor(p.id) + i,
     }));
     return {
-      ...realAuthor(creator.id, creator.handle),
-      bio: creator.bio ?? "",
-      joinedAt: creator.created_at,
+      id: person.id,
+      handle: person.handle,
+      name: person.display_name || person.handle,
+      kind: creator ? "creator" : "member",
+      hue: hueFor(person.handle),
+      online: false,
+      tags: [],
+      sample: false,
+      bio: creator?.bio ?? "",
+      joinedAt: creator?.created_at ?? new Date().toISOString(),
       posts,
       packs,
       services: [],

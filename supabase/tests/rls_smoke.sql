@@ -51,7 +51,7 @@ select id, role from profiles;
 update profiles set role='admin' where id=:B;
 update profiles set display_name='Bee' where id=:B;
 select has_bought_from(:A) as bought;
-insert into conversations (id, creator_id, buyer_id) values ('00000000-0000-0000-0000-0000000000c1', :A, :B);
+insert into conversations (id, user_a, user_b) values ('00000000-0000-0000-0000-0000000000c1', :B, :A);
 insert into messages (conversation_id, sender_id, body) values ('00000000-0000-0000-0000-0000000000c1', :B, 'hello');
 reset role;
 \echo '--- expire access'
@@ -59,7 +59,7 @@ update purchases set access_expires_at = now() - interval '1 minute';
 set role authenticated; select set_config('request.jwt.claim.sub', :B, false);
 select count(*) as items_after_expiry from pack_items;
 select has_pack_access('00000000-0000-0000-0000-0000000000a2') as access;
-\echo '--- buyer message after expiry (expect RLS error)'
+\echo '--- buyer message after expiry (allowed since 0006: chat is open to all accounts)'
 insert into messages (conversation_id, sender_id, body) values ('00000000-0000-0000-0000-0000000000c1', :B, 'again');
 \echo '--- buyer still sees pack in library after unpublish'
 reset role; update packs set status='draft' where id='00000000-0000-0000-0000-0000000000a2';

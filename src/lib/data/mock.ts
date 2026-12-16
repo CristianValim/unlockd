@@ -127,12 +127,12 @@ const sampleComments: Record<string, Comment[]> = {
 for (const p of posts) p.comments = sampleComments[p.id] ?? [];
 
 /**
- * Posts and comments written in this session. Kept in server memory only:
- * they disappear when the server restarts. Replaced by Supabase inserts later.
+ * Comments on sample posts. Sample posts aren't in the database, so these live in
+ * server memory and disappear when the server restarts.
  */
-type Store = { posts: Post[]; comments: Record<string, Comment[]> };
+type Store = { comments: Record<string, Comment[]> };
 const g = globalThis as unknown as { __unlockdStore?: Store };
-export const store: Store = (g.__unlockdStore ??= { posts: [], comments: {} });
+export const store: Store = (g.__unlockdStore ??= { comments: {} });
 
 const bios: Record<string, { bio: string; location?: string; joined: number }> = {
   luna_vale: { bio: "Photographer and model in Lisbon. Warm light, film grain, slow evenings.", location: "Lisbon, PT", joined: 420 },

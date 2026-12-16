@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { ChatButton } from "@/components/ui/ChatButton";
 import { FollowButton } from "@/components/ui/FollowButton";
 import { MoreMenu } from "@/components/ui/MoreMenu";
+import { UnblockButton } from "@/components/ui/UnblockButton";
 import { PostCard } from "@/components/feed/PostCard";
 import { NoPacks, PackGrid } from "@/components/profile/PackGrid";
 import { ServiceList } from "@/components/profile/Services";
@@ -69,7 +70,10 @@ export default async function ProfilePage({
           {!own && (
             <div className="actions">
               {blocked ? (
-                <p className="muted" style={{ margin: 0 }}>You blocked @{profile.handle}. Unblock from the menu to see their posts again.</p>
+                <>
+                  <p className="muted" style={{ margin: 0 }}>You blocked @{profile.handle}. You won&apos;t see their posts, comments or messages.</p>
+                  <UnblockButton handle={profile.handle} />
+                </>
               ) : (
                 <>
                   {viewer.signedIn ? (
@@ -80,7 +84,7 @@ export default async function ProfilePage({
                   <ChatButton person={profile} signedIn={viewer.signedIn} />
                 </>
               )}
-              <MoreMenu handle={profile.handle} name={profile.name} path={`/u/${profile.handle}`} label="Profile options" />
+              {!blocked && <MoreMenu handle={profile.handle} name={profile.name} path={`/u/${profile.handle}`} label="Profile options" />}
             </div>
           )}
           {own && (
@@ -89,7 +93,8 @@ export default async function ProfilePage({
               {creator && <Link href="/studio" className="button secondary">Open studio</Link>}
             </div>
           )}
-          {error === "chat" && <p className="error">Couldn&apos;t open the chat. Try again in a moment.</p>}
+          {error === "chat" && <p className="error">Couldn&apos;t open the chat. If one of you blocked the other, chat stays closed.</p>}
+          {error === "rate" && <p className="error">You&apos;ve started a lot of chats in the last hour. Try again later.</p>}
         </div>
       </header>
 

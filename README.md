@@ -30,7 +30,7 @@ With `DEV_AUTO_VERIFY=true` (ignored in production builds), age verification, cr
 - `/report`: DSA content report form.
 
 ## Status
-Sample data: presence, services, feedback, notifications, earnings, post media and sample creators come from `src/lib/data/mock.ts`, read through `src/lib/data/index.ts`. Follows, saved posts and blocks are kept in cookies (`src/lib/data/prefs.ts`) until they have tables. Replace each source in `src/lib/data/index.ts` when it goes live. Posts and comments written in the app are kept in server memory until `supabase/drafts/0006_social.sql` (open chat, posts by any account, comments, blocks, follows, saved posts) is reviewed and applied; `supabase/drafts/0006_social_smoke.sql` checks it on a local Postgres.
+Sample data: presence, services, feedback, notifications, earnings, post media and sample creators come from `src/lib/data/mock.ts`, read through `src/lib/data/index.ts`. Follows, saved posts and blocks about sample people are kept in cookies (`src/lib/data/prefs.ts`); for real accounts they are stored in Supabase. Replace each source in `src/lib/data/index.ts` when it goes live. Migration 0006 adds usernames for every account, posts and comments by any account, chat between any two accounts, blocks, follows, saved posts and hourly rate limits; `supabase/tests/social_smoke.sql` checks it on a local Postgres. Comments on sample posts stay in server memory.
 
 Stubbed: payment provider (`src/lib/payments/ccbill.ts`), age verification, creator KYC, CSAM scanning (`src/lib/compliance/`), DSA report review workflow, account deletion UI.
 Legal wording (consent texts, terms) is draft and needs lawyer validation.
