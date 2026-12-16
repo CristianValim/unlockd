@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { Header } from "@/components/Header";
 import "./globals.css";
 
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <footer className="site-footer">
           <p>18+ only. Unlockd does not allow content involving minors or non-consenting people.</p>
-          <a href="/report">Report content</a>
+          <Link href="/report">Report content</Link>
         </footer>
       </body>
     </html>
