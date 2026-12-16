@@ -1,6 +1,19 @@
--- Display names are shown to the other side of a conversation.
-create view public_profiles as select id, display_name from profiles;
+-- Display names are shown to the other side of a conversation (and to the user themself).
+create view public_profiles as
+  select p.id, p.display_name from profiles p
+  where p.id = auth.uid()
+     or exists (
+       select 1 from conversations c
+       where (c.buyer_id = p.id and c.creator_id = auth.uid())
+          or (c.creator_id = p.id and c.buyer_id = auth.uid())
+     );
+revoke all on public_profiles from anon;
 grant select on public_profiles to authenticated;
+
+-- Deleting an account removes the user's messages (their conversations go with them).
+alter table messages drop constraint messages_sender_id_fkey;
+alter table messages
+  add constraint messages_sender_id_fkey foreign key (sender_id) references profiles(id) on delete cascade;
 
 -- Buyers can only write while they have active access to one of the creator's packs;
 -- creators can always reply in their own conversations.

@@ -18,6 +18,12 @@ alter table purchases drop constraint purchases_buyer_id_fkey;
 alter table purchases
   add constraint purchases_buyer_id_fkey foreign key (buyer_id) references profiles(id) on delete set null;
 
+-- The immediate-access consent stays as evidence for the purchase it belongs to.
+alter table consents alter column user_id drop not null;
+alter table consents drop constraint consents_user_id_fkey;
+alter table consents
+  add constraint consents_user_id_fkey foreign key (user_id) references profiles(id) on delete set null;
+
 -- A buyer may buy the same pack again once a timed access has expired, so the
 -- one-paid-purchase rule moves to checkout (which refuses while access is active).
 drop index if exists one_paid_purchase_per_pack;
