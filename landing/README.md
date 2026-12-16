@@ -3,9 +3,8 @@
 Public website for Unlockd (home, Terms, Privacy, Refunds & Chargebacks, 18+ notice and 2257 statement, Moderation & Reports, Contact). It is the URL to give CCBill as "Business Website for Processing". It is a standalone Next.js app exported as static files (`out/`), independent from the main app in the repository root.
 
 ## Before submitting to CCBill
-1. Replace every `[PLACEHOLDER]` in `src/site.ts` (company legal name, NIF, address, registry, emails, phone, billing descriptor, 2257 custodian, last-updated date). All pages read from that file.
-2. Make sure the support, abuse, privacy and legal mailboxes exist and are monitored.
-3. Have a lawyer review all legal text. It is a draft.
+1. Set `contactEmail` in `src/site.ts` once a mailbox exists. Until then pages link to the Contact page.
+2. Have a lawyer review all legal text. It is a draft.
 
 ## Run locally
 ```bash
