@@ -41,7 +41,7 @@ drop policy pack_items_insert_own on pack_items;
 create function has_purchased(p_pack uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
-    select 1 from purchases where pack_id = p_pack and buyer_id = auth.uid() and status = 'paid'
+    select 1 from purchases where pack_id = p_pack and buyer_id = auth.uid() and status <> 'pending'
   );
 $$;
 create policy packs_select_buyers on packs for select using (has_purchased(id));
