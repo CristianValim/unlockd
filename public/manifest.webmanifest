@@ -1,7 +1,7 @@
 {
   "name": "Unlockd",
   "short_name": "Unlockd",
-  "description": "Adults-only creator packs with lifetime access.",
+  "description": "Adults-only creator packs. Pay once per pack.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b0b0f",

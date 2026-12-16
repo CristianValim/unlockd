@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { recordImmediateAccessConsent } from "@/lib/compliance/consent";
 import { getPaymentProvider } from "@/lib/payments";
+import { getPackAccess } from "@/lib/access/pack-access";
 
 const Body = z.object({
   packId: z.uuid(),
@@ -29,11 +30,14 @@ export async function POST(req: Request) {
 
   const { data: pack } = await supabase
     .from("packs")
-    .select("id, title, price_cents, currency, status")
+    .select("id, title, price_cents, currency, status, access_days")
     .eq("id", parsed.data.packId)
     .eq("status", "published")
     .single();
   if (!pack) return NextResponse.json({ error: "Pack not found" }, { status: 404 });
+
+  const access = await getPackAccess(supabase, pack.id);
+  if (access.granted) return NextResponse.json({ error: "You already have access to this pack" }, { status: 409 });
 
   const consentId = await recordImmediateAccessConsent(auth.user.id, req);
   const provider = getPaymentProvider();
@@ -45,6 +49,8 @@ export async function POST(req: Request) {
       pack_id: pack.id,
       amount_cents: pack.price_cents,
       currency: pack.currency,
+      // Snapshot: later changes to the pack's duration never affect this purchase.
+      access_days: pack.access_days,
       processor: provider.name,
       access_consent_id: consentId,
     })
@@ -57,7 +63,7 @@ export async function POST(req: Request) {
     amountCents: pack.price_cents,
     currency: pack.currency,
     description: pack.title,
-    returnUrl: new URL("/", req.url).toString(),
+    returnUrl: new URL(`/library?purchase=${purchase.id}`, req.url).toString(),
   });
   return NextResponse.json({ redirectUrl });
 }

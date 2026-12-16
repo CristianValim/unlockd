@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Unlockd",
-  description: "Adults-only creator packs with lifetime access.",
+  description: "Adults-only creator packs. Pay once per pack.",
   manifest: "/manifest.webmanifest",
   robots: { index: false, follow: false },
 };
