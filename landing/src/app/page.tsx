@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Email } from "@/components/Email";
 import { site } from "@/site";
 
 export default function Home() {
@@ -63,8 +64,8 @@ export default function Home() {
         <h2>Billing</h2>
         <p>
           All payments are one-time charges processed by {site.billing.processor}. The charge appears on your
-          card statement as <strong>{site.billing.descriptor}</strong>. For help with a charge, contact us at{" "}
-          <a href={`mailto:${site.contact.supportEmail}`}>{site.contact.supportEmail}</a> or {site.billing.processor} at{" "}
+          card statement under {site.billing.processor}&apos;s name together with &quot;{site.brand}&quot;. For help with a charge, contact us through{" "}
+          <Email /> or {site.billing.processor} at{" "}
           <a href={site.billing.processorSupportUrl} rel="noopener noreferrer">{site.billing.processorSupportUrl.replace("https://", "")}</a>.
         </p>
       </section>

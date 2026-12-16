@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { AgeGate } from "@/components/AgeGate";
+import { Email } from "@/components/Email";
 import { nav, site } from "@/site";
 
 export const metadata: Metadata = {
@@ -44,16 +45,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               ))}
             </nav>
             <p>
-              {site.brand} is operated by {site.company.legalName}, NIF {site.company.nif},{" "}
-              {site.company.address}.
+              Support: <Email />
             </p>
             <p>
-              Support: <a href={`mailto:${site.contact.supportEmail}`}>{site.contact.supportEmail}</a> ·{" "}
-              {site.contact.phone}
-            </p>
-            <p>
-              Payments are processed by {site.billing.processor}. Charges appear on your statement as{" "}
-              <strong>{site.billing.descriptor}</strong>. Billing support:{" "}
+              Payments are processed by {site.billing.processor}. Charges appear on your statement under{" "}
+              {site.billing.processor}&apos;s name together with &quot;{site.brand}&quot;. Billing support:{" "}
               <a href={site.billing.processorSupportUrl} rel="noopener noreferrer">
                 {site.billing.processorSupportUrl.replace("https://", "")}
               </a>
@@ -63,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               This website is for adults only (18+). All persons depicted in content sold on {site.brand} were
               at least 18 years old at the time of creation. <Link href="/adult-notice">18 U.S.C. 2257 statement</Link>.
             </p>
-            <p>© {new Date().getFullYear()} {site.company.legalName}. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} {site.brand}. All rights reserved.</p>
           </div>
         </footer>
       </body>

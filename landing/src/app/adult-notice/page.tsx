@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
+import { Email } from "@/components/Email";
 import { site } from "@/site";
 
 export const metadata: Metadata = { title: "18+ Notice & 2257 Statement" };
@@ -33,8 +34,8 @@ export default function AdultNotice() {
       </p>
       <p>
         Content involving minors, non-consensual acts or any other illegal material is strictly prohibited. See our{" "}
-        <Link href="/moderation">Content &amp; Moderation Policy</Link>. To report content, email{" "}
-        <a href={`mailto:${site.contact.abuseEmail}`}>{site.contact.abuseEmail}</a>.
+        <Link href="/moderation">Content &amp; Moderation Policy</Link>. To report content, use{" "}
+        <Email subject="Content report" />.
       </p>
 
       <h2>18 U.S.C. 2257 Record-Keeping Requirements Compliance Statement</h2>
@@ -44,16 +45,12 @@ export default function AdultNotice() {
         years at the time of the creation of such depictions.
       </p>
       <p>
-        The records required by 18 U.S.C. 2257 and 28 C.F.R. 75 for all materials contained in this website are kept by
-        the following Custodian of Records:
-      </p>
-      <p>
-        {site.custodian.name}
-        <br />
-        {site.custodian.address}
+        The records required by 18 U.S.C. 2257 and 28 C.F.R. 75 for the materials contained in this website are kept by
+        the producers of that content (the Creators) and copies are held by {site.brand}. Requests from authorities can
+        be sent through <Email subject="2257 records request" />.
       </p>
       <p className="muted">
-        {site.company.legalName} is not the primary producer (as that term is defined in 18 U.S.C. 2257) of the visual
+        {site.brand} is not the primary producer (as that term is defined in 18 U.S.C. 2257) of the visual
         content contained in the website. Content is produced by independent Creators who are required to maintain
         records for their own content and to provide them to us on request.
       </p>

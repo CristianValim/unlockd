@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { Email } from "@/components/Email";
 import { site } from "@/site";
 
 export const metadata: Metadata = { title: "Content, Moderation & Reports" };
 
 export default function Moderation() {
-  const abuse = site.contact.abuseEmail;
   return (
     <LegalPage title="Content, Moderation & Reporting Policy">
       <p>
@@ -36,8 +36,8 @@ export default function Moderation() {
 
       <h2>3. How to report content</h2>
       <p>
-        Anyone, with or without an account, can report content. Use the &quot;Report&quot; button on any Pack, or email{" "}
-        <a href={`mailto:${abuse}`}>{abuse}</a> with:
+        Anyone, with or without an account, can report content. Use the &quot;Report&quot; button on any Pack, or contact us through{" "}
+        <Email subject="Content report" /> with:
       </p>
       <ul>
         <li>the link to the content or Pack;</li>
@@ -46,8 +46,8 @@ export default function Moderation() {
         <li>a statement that the information is accurate and given in good faith.</li>
       </ul>
       <p>
-        <strong>If you appear in content and did not consent</strong>, or want to withdraw your consent, write to{" "}
-        <a href={`mailto:${abuse}`}>{abuse}</a> with the subject &quot;Consent removal&quot;. The content is taken
+        <strong>If you appear in content and did not consent</strong>, or want to withdraw your consent, contact us through{" "}
+        <Email subject="Consent removal" /> with the subject &quot;Consent removal&quot;. The content is taken
         offline while we review it, normally within 24 hours, and you do not need an account.
       </p>
       <p>
@@ -66,7 +66,7 @@ export default function Moderation() {
       <h2>5. Appeals</h2>
       <p>
         If you disagree with a moderation decision, as a reporter, a Creator or a depicted person, you can appeal within 6
-        months by replying to our decision or writing to <a href={`mailto:${abuse}`}>{abuse}</a>. Appeals are reviewed by
+        months by replying to our decision or writing to us through <Email subject="Appeal" />. Appeals are reviewed by
         a different person from the one who made the original decision and answered within 7 business days. If a dispute
         about whether a depicted person consented cannot be resolved, the content stays removed. Under the DSA you may
         also go to a certified out-of-court dispute settlement body or to the courts.
@@ -74,8 +74,8 @@ export default function Moderation() {
 
       <h2>6. Complaints</h2>
       <p>
-        General complaints about the service, billing or our handling of a report can be sent to{" "}
-        <a href={`mailto:${site.contact.supportEmail}`}>{site.contact.supportEmail}</a>. We resolve complaints within 7
+        General complaints about the service, billing or our handling of a report can be sent through{" "}
+        <Email subject="Complaint" />. We resolve complaints within 7
         business days.
       </p>
 
@@ -88,7 +88,7 @@ export default function Moderation() {
       <h2>8. DSA point of contact</h2>
       <p>
         Point of contact for authorities and users under the DSA:{" "}
-        <a href={`mailto:${site.contact.legalEmail}`}>{site.contact.legalEmail}</a>. Languages: English and Portuguese.
+        <Email subject="DSA" />. Languages: English and Portuguese.
       </p>
     </LegalPage>
   );

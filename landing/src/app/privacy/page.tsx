@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { Email } from "@/components/Email";
 import { site } from "@/site";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default function Privacy() {
-  const c = site.company;
-  const mail = site.contact.privacyEmail;
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        This policy explains how {c.legalName} (&quot;we&quot;) processes personal data when you use {site.brand}, in
+        This policy explains how {site.brand} (&quot;we&quot;) processes personal data when you use {site.brand}, in
         line with the EU General Data Protection Regulation (GDPR) and Portuguese Law 58/2019.
       </p>
 
       <h2>1. Controller</h2>
       <p>
-        {c.legalName}, NIF {c.nif}, {c.address}. Privacy contact:{" "}
-        <a href={`mailto:${mail}`}>{mail}</a>.
+        {site.brand}, Portugal. Privacy contact: <Email subject="Privacy request" />.
       </p>
 
       <h2>2. Data we process, why and on what legal basis</h2>
@@ -98,8 +96,8 @@ export default function Privacy() {
       <h2>7. Your rights</h2>
       <p>
         You can ask to access, correct, delete, restrict or port your data, and object to processing based on legitimate
-        interest. Where processing relies on consent you can withdraw it at any time. Write to{" "}
-        <a href={`mailto:${mail}`}>{mail}</a>; we answer within one month. You can also complain to the Portuguese data
+        interest. Where processing relies on consent you can withdraw it at any time. Contact us through{" "}
+        <Email subject="Privacy request" />; we answer within one month. You can also complain to the Portuguese data
         protection authority, the CNPD (<a href="https://www.cnpd.pt" rel="noopener noreferrer">cnpd.pt</a>), or the
         authority in your EU country.
       </p>

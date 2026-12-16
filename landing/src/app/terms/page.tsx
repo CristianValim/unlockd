@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
+import { Email } from "@/components/Email";
 import { site } from "@/site";
 
 export const metadata: Metadata = { title: "Terms of Service" };
 
 export default function Terms() {
-  const c = site.company;
   return (
     <LegalPage title="Terms of Service">
       <h2>1. Who we are</h2>
       <p>
-        {site.brand} ({site.domain}) is operated by {c.legalName}, a company registered in {c.country} with tax
-        number (NIF) {c.nif}, registered office at {c.address}, {c.registry} (&quot;{site.brand}&quot;, &quot;we&quot;,
-        &quot;us&quot;). Contact: <a href={`mailto:${site.contact.supportEmail}`}>{site.contact.supportEmail}</a>.
+        {site.brand} (&quot;{site.brand}&quot;, &quot;we&quot;, &quot;us&quot;) is an online service based in
+        Portugal. You can contact us through <Email />.
       </p>
 
       <h2>2. Acceptance</h2>
@@ -57,7 +56,7 @@ export default function Terms() {
       <p>
         Prices are shown in {site.billing.currency} and include VAT where applicable. Payments are processed by{" "}
         {site.billing.processor}, which acts as our payment processor and merchant of record for card transactions.
-        The charge will appear on your statement as <strong>{site.billing.descriptor}</strong>. We do not receive or
+        The charge will appear on your statement under {site.billing.processor}&apos;s name together with &quot;{site.brand}&quot;. We do not receive or
         store your full card details.
       </p>
 
@@ -98,8 +97,7 @@ export default function Terms() {
       <h2>11. Intellectual property</h2>
       <p>
         Creators keep ownership of their content. The {site.brand} name, logo, software and site design belong to{" "}
-        {c.legalName}. Copyright notices can be sent to{" "}
-        <a href={`mailto:${site.contact.legalEmail}`}>{site.contact.legalEmail}</a>.
+        {site.brand}. Copyright notices can be sent through <Email subject="Copyright notice" />.
       </p>
 
       <h2>12. Suspension and termination</h2>
@@ -118,7 +116,7 @@ export default function Terms() {
 
       <h2>14. Complaints and disputes</h2>
       <p>
-        Please contact us first at <a href={`mailto:${site.contact.supportEmail}`}>{site.contact.supportEmail}</a>; we
+        Please contact us first through <Email subject="Complaint" />; we
         resolve complaints within 7 business days. Under Portuguese law you may also use the Complaints Book (Livro de
         Reclamações) at{" "}
         <a href="https://www.livroreclamacoes.pt" rel="noopener noreferrer">livroreclamacoes.pt</a> or an alternative

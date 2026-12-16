@@ -1,64 +1,45 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Email } from "@/components/Email";
 import { site } from "@/site";
 
 export const metadata: Metadata = { title: "Contact" };
 
 export default function Contact() {
-  const c = site.company;
-  const k = site.contact;
   return (
     <article>
       <h1>Contact</h1>
-      <p>We reply to all messages within {k.responseTime}, in English or Portuguese.</p>
+      <p>We reply to all messages within {site.responseTime}, in English or Portuguese.</p>
 
-      <div className="grid">
-        <div className="card">
-          <h3>Customer support</h3>
-          <p className="muted">Account, access, purchases and refunds</p>
-          <p><a href={`mailto:${k.supportEmail}`}>{k.supportEmail}</a></p>
-          <p>{k.phone}</p>
-        </div>
-        <div className="card">
-          <h3>Report content</h3>
-          <p className="muted">Illegal content, non-consent, takedowns</p>
-          <p><a href={`mailto:${k.abuseEmail}`}>{k.abuseEmail}</a></p>
-        </div>
-        <div className="card">
-          <h3>Privacy</h3>
-          <p className="muted">GDPR requests</p>
-          <p><a href={`mailto:${k.privacyEmail}`}>{k.privacyEmail}</a></p>
-        </div>
-        <div className="card">
-          <h3>Legal and authorities</h3>
-          <p className="muted">Copyright, DSA point of contact</p>
-          <p><a href={`mailto:${k.legalEmail}`}>{k.legalEmail}</a></p>
-        </div>
+      <div className="card" style={{ margin: "24px 0" }}>
+        <h3>Email</h3>
+        {site.contactEmail ? (
+          <p>
+            <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+          </p>
+        ) : (
+          <p className="muted">Our contact email will be published here before launch.</p>
+        )}
+        <p className="muted">
+          Use it for support, refunds, content reports and consent removal, privacy requests, copyright notices and
+          requests from authorities. Please put the topic in the subject line.
+        </p>
       </div>
 
       <h2>Billing questions</h2>
       <p>
-        Charges appear on your statement as <strong>{site.billing.descriptor}</strong>. For help with a charge you can
-        also contact {site.billing.processor}, our payment processor, at{" "}
+        Charges appear on your statement under {site.billing.processor}&apos;s name together with &quot;{site.brand}
+        &quot;. For help with a charge you can also contact {site.billing.processor}, our payment processor, at{" "}
         <a href={site.billing.processorSupportUrl} rel="noopener noreferrer">
           {site.billing.processorSupportUrl.replace("https://", "")}
         </a>
         .
       </p>
 
-      <h2>Company details</h2>
-      <table>
-        <tbody>
-          <tr><th>Company</th><td>{c.legalName}</td></tr>
-          <tr><th>Tax number (NIF)</th><td>{c.nif}</td></tr>
-          <tr><th>Registered address</th><td>{c.address}</td></tr>
-          <tr><th>Registry</th><td>{c.registry}</td></tr>
-          <tr><th>Email</th><td><a href={`mailto:${k.supportEmail}`}>{k.supportEmail}</a></td></tr>
-          <tr><th>Phone</th><td>{k.phone}</td></tr>
-        </tbody>
-      </table>
+      <h2>Report illegal content</h2>
       <p>
-        Complaints Book (Livro de Reclamações):{" "}
-        <a href="https://www.livroreclamacoes.pt" rel="noopener noreferrer">livroreclamacoes.pt</a>
+        See the{" "}
+        <Link href="/moderation">Moderation &amp; Reports</Link> page for how to report content.
       </p>
     </article>
   );

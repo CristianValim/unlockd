@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
+import { Email } from "@/components/Email";
 import { site } from "@/site";
 
 export const metadata: Metadata = { title: "Refund & Chargeback Policy" };
 
 export default function Refunds() {
-  const mail = site.contact.supportEmail;
   return (
     <LegalPage title="Refund & Chargeback Policy">
       <h2>1. One-time purchases</h2>
@@ -40,8 +40,8 @@ export default function Refunds() {
 
       <h2>4. How to request a refund</h2>
       <p>
-        Email <a href={`mailto:${mail}`}>{mail}</a> within 30 days of the charge with your account email, the Pack name,
-        the date and amount, and the reason. We reply within {site.contact.responseTime} and decide within 7 business
+        Contact us through <Email subject="Refund request" /> within 30 days of the charge with your account email, the Pack name,
+        the date and amount, and the reason. We reply within {site.responseTime} and decide within 7 business
         days. Approved refunds are issued through {site.billing.processor} to the original payment method, normally
         within 5 to 10 business days depending on your bank. Access to a refunded Pack is removed.
       </p>
@@ -50,7 +50,7 @@ export default function Refunds() {
         <a href={site.billing.processorSupportUrl} rel="noopener noreferrer">
           {site.billing.processorSupportUrl.replace("https://", "")}
         </a>
-        . Charges appear on your statement as <strong>{site.billing.descriptor}</strong>.
+        . Charges appear on your statement under {site.billing.processor}&apos;s name together with &quot;{site.brand}&quot;.
       </p>
 
       <h2>5. Chargebacks</h2>
@@ -70,8 +70,8 @@ export default function Refunds() {
 
       <h2>7. Complaints</h2>
       <p>
-        If you are unhappy with a refund decision, reply to our email or write to{" "}
-        <a href={`mailto:${mail}`}>{mail}</a>. Complaints are reviewed by a different team member and answered within 7
+        If you are unhappy with a refund decision, reply to our email or write to us through{" "}
+        <Email subject="Refund complaint" />. Complaints are reviewed by a different team member and answered within 7
         business days. You may also use the dispute resolution options in the <Link href="/terms">Terms</Link>.
       </p>
     </LegalPage>
