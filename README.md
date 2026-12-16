@@ -2,11 +2,31 @@
 
 Adults-only (18+) creator pack marketplace for Portugal and the EU. Next.js (App Router) + Supabase (EU region) + private S3-compatible storage with signed URLs.
 
+Each pack has a one-time price and an access duration set by the creator: a number of days, or unlimited (until the buyer deletes their account). A purchase stores the duration at checkout and its expiry date when payment is confirmed, so changing a pack's duration later never affects existing buyers.
+
 ## Setup
 1. `cp .env.example .env.local` and fill in values.
-2. Apply `supabase/migrations/0001_init.sql` to an EU Supabase project.
-3. `npm install && npm run dev`
+2. Create a Supabase project in an EU region and apply `supabase/migrations/*.sql` in order.
+3. In Supabase Auth, add `<NEXT_PUBLIC_SITE_URL>/auth/callback` to the allowed redirect URLs.
+4. Create a private bucket (Cloudflare R2 or Backblaze B2) and allow `PUT` and `GET` from the app origin in its CORS settings (uploads go straight from the browser).
+5. `npm install && npm run dev`
+
+### Local testing without providers
+With `DEV_AUTO_VERIFY=true` (ignored in production builds), age verification, creator KYC and the CSAM scan approve instantly. With `PAYMENT_PROVIDER=mock` as well, checkout goes to a test page that confirms the payment through the same code as the real webhook.
+
+### RLS smoke test
+`supabase/tests/rls_smoke.sql` exercises the policies on a plain Postgres after `supabase/tests/local_shim.sql` and the migrations.
+
+## Main flows
+- `/signup`, `/login`: email and password; sign-up records the age declaration and terms consents.
+- `/account`: display name, age verification, become a creator.
+- `/studio`: identity verification, packs (price, access duration, uploads, previews, publish), posts.
+- `/p/[id]`: pack page with previews, paywall and checkout (immediate-access consent).
+- `/api/webhooks/payments`: the only place that grants or revokes access.
+- `/library`: active, expired and past purchases.
+- `/c/[handle]`: creator page with packs and posts; buyers with active access can message the creator (`/messages`).
+- `/report`: DSA content report form.
 
 ## Status
-Skeleton only. Stubbed: payment provider (`src/lib/payments/ccbill.ts`), age verification, creator KYC, CSAM scanning, DSA report handling, auth UI, session-refresh proxy.
-Legal wording (consent text, terms) is draft and needs lawyer validation.
+Stubbed: payment provider (`src/lib/payments/ccbill.ts`), age verification, creator KYC, CSAM scanning (`src/lib/compliance/`), DSA report review workflow, account deletion UI.
+Legal wording (consent texts, terms) is draft and needs lawyer validation.
