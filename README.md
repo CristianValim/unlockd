@@ -20,17 +20,18 @@ With `DEV_AUTO_VERIFY=true` (ignored in production builds), age verification, cr
 ## Main flows
 - `/signup`, `/login`: email and password; sign-up records the age declaration and terms consents.
 - `/account`: display name, age verification, become a creator.
-- `/studio`: identity verification, packs (price, access duration, uploads, previews, publish), posts.
-- `/p/[id]`: pack page with previews, paywall and checkout (immediate-access consent).
+- `/studio`: identity verification, packs (thumbnail, title, description, price, access duration, uploads, previews, publish), services (thumbnail, title, description, price, delivery time), orders to deliver, posts.
+- `/p/[id]`: pack page with thumbnail, previews, paywall and checkout (immediate-access consent).
+- `/s/[id]`: service page; the buyer adds a request note at checkout (service-performance consent) and the creator marks the order delivered from the studio.
 - `/api/webhooks/payments`: the only place that grants or revokes access.
-- `/library`: active, expired and past purchases.
+- `/library`: packs (active and expired) and service orders with delivery status.
 - `/`: feed. Signed-out visitors confirm they are 18+, then see posts with adult media blurred; signed-in users see everything except buyers-only posts. "Following" tab and "Online now" creators with chat.
 - `/u/[handle]`: profile with posts; creators also have Packs, Services and Feedback tabs (`/c/[handle]` redirects here). Buyers with active access can message the creator (`/messages`).
 - `/explore` (search and categories), `/notifications`, `/saved`, `/studio/earnings` (balance, sales, payouts).
 - `/report`: DSA content report form.
 
 ## Status
-Sample data: presence, services, feedback, notifications, earnings, post media and sample creators come from `src/lib/data/mock.ts`, read through `src/lib/data/index.ts`. Follows, saved posts and blocks about sample people are kept in cookies (`src/lib/data/prefs.ts`); for real accounts they are stored in Supabase. Replace each source in `src/lib/data/index.ts` when it goes live. Migration 0006 adds usernames for every account, posts and comments by any account, chat between any two accounts, blocks, follows, saved posts and hourly rate limits; `supabase/tests/social_smoke.sql` checks it on a local Postgres. Comments on sample posts stay in server memory.
+Sample data: presence, services, feedback, notifications, earnings, post media and sample creators come from `src/lib/data/mock.ts`, read through `src/lib/data/index.ts`. Follows, saved posts and blocks about sample people are kept in cookies (`src/lib/data/prefs.ts`); for real accounts they are stored in Supabase. Replace each source in `src/lib/data/index.ts` when it goes live. Migration 0006 adds usernames for every account, posts and comments by any account, chat between any two accounts, blocks, follows, saved posts and hourly rate limits; `supabase/tests/social_smoke.sql` checks it on a local Postgres. Comments on sample posts stay in server memory. Migration 0007 adds thumbnails on packs and services, the `services` table and service orders on `purchases` (request note, delivered date); thumbnails are shown only after the CSAM scan marks them clean. `supabase/tests/services_smoke.sql` checks it.
 
 Stubbed: payment provider (`src/lib/payments/ccbill.ts`), age verification, creator KYC, CSAM scanning (`src/lib/compliance/`), DSA report review workflow, account deletion UI.
 Legal wording (consent texts, terms) is draft and needs lawyer validation.

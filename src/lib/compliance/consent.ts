@@ -16,6 +16,10 @@ export const CONSENT_TEXTS = {
     version: "2026-12-draft",
     text: "I request immediate access to the digital content and acknowledge that I lose my right of withdrawal once access is granted.",
   },
+  service_performance_waiver: {
+    version: "2026-12-draft",
+    text: "I ask the creator to start on this service right away and acknowledge that I lose my right of withdrawal once it has been fully delivered.",
+  },
 } as const;
 
 export type ConsentKind = keyof typeof CONSENT_TEXTS;

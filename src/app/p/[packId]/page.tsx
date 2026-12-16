@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { Images, ShieldCheck } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getPackAccess } from "@/lib/access/pack-access";
 import { formatAccessDuration } from "@/lib/access/duration";
@@ -7,9 +9,15 @@ import { CONSENT_TEXTS } from "@/lib/compliance/consent";
 import { formatPrice } from "@/lib/money";
 import { getPreviewItems, type ItemWithUrl } from "@/lib/packs";
 import { signedDownloadUrl } from "@/lib/storage/signed-urls";
+import { thumbnailUrl } from "@/lib/storage/thumbnails";
+import { hueFor } from "@/lib/data";
 import { MediaItem } from "@/components/MediaItem";
 import { SamplePack } from "@/components/pack/SamplePack";
-import { BuyBox } from "./BuyBox";
+import { BuyBox } from "@/components/product/BuyBox";
+import { Cover } from "@/components/product/Cover";
+import { CreatorChip } from "@/components/product/CreatorChip";
+
+export const metadata: Metadata = { title: "Pack · Unlockd" };
 
 export default async function PackPage({ params }: { params: Promise<{ packId: string }> }) {
   const { packId } = await params;
@@ -20,7 +28,7 @@ export default async function PackPage({ params }: { params: Promise<{ packId: s
   // RLS: published packs, the owner's own, or packs the buyer paid for.
   const { data: pack } = await supabase
     .from("packs")
-    .select("id, title, description, price_cents, currency, access_days, status, creators(handle)")
+    .select("id, title, description, price_cents, currency, access_days, status, thumbnail_key, thumbnail_scan, creator_id, creators(handle)")
     .eq("id", packId)
     .maybeSingle();
   if (!pack) notFound();
@@ -44,58 +52,64 @@ export default async function PackPage({ params }: { params: Promise<{ packId: s
       })),
     );
   }
-  const previews = access.granted ? [] : await getPreviewItems(packId);
+  const [previews, thumb, { data: creatorName }] = await Promise.all([
+    access.granted ? Promise.resolve([] as ItemWithUrl[]) : getPreviewItems(packId).catch(() => [] as ItemWithUrl[]),
+    thumbnailUrl(pack.thumbnail_key, pack.thumbnail_scan),
+    supabase.from("public_profiles").select("display_name").eq("id", pack.creator_id).maybeSingle(),
+  ]);
   const price = formatPrice(pack.price_cents, pack.currency);
+  const signedIn = !!profile;
 
   return (
-    <main className="stack">
-      <div>
-        <h1 style={{ marginBottom: "0.25rem" }}>{pack.title}</h1>
-        {creator && <Link href={`/u/${creator.handle}`} className="muted">@{creator.handle}</Link>}
-      </div>
-      {pack.description && <p style={{ whiteSpace: "pre-wrap" }}>{pack.description}</p>}
-
-      {access.granted ? (
-        <section className="stack">
-          <p>
-            <span className="badge ok">
-              {access.isOwner
-                ? "Your pack"
-                : access.expiresAt
-                  ? `Access until ${access.expiresAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Lisbon" })}`
-                  : "Unlimited access"}
-            </span>
-          </p>
-          {items.map((item) => <MediaItem key={item.id} item={item} />)}
-          {items.length === 0 && <p className="muted">No files available yet.</p>}
-        </section>
-      ) : (
-        <>
-          {previews.length > 0 && (
-            <section className="stack">
-              <h2>Preview</h2>
-              {previews.map((item) => <MediaItem key={item.id} item={item} />)}
-            </section>
-          )}
-          <section className="card stack">
-            <div className="price">{price}</div>
-            <p style={{ margin: 0 }}>{formatAccessDuration(pack.access_days)}. One-time payment, no subscription.</p>
-            {pack.status !== "published" ? (
-              <p className="muted">This pack is not available for sale.</p>
-            ) : !profile ? (
-              <p>
-                <Link href={`/login?next=/p/${pack.id}`} className="button">Sign in to buy</Link>
-              </p>
-            ) : profile.age_verification !== "verified" ? (
-              <p>
-                <Link href="/account" className="button">Verify your age to buy</Link>
-              </p>
-            ) : (
-              <BuyBox packId={pack.id} consentText={CONSENT_TEXTS.immediate_access_waiver.text} priceLabel={price} />
-            )}
+    <main className="product">
+      <div className="product-media">
+        <Cover url={thumb} seed={hueFor(pack.id)} blurred={!signedIn} next={`/p/${pack.id}`} />
+        {access.granted ? (
+          <section aria-labelledby="files-h" className="stack">
+            <h2 id="files-h">In this pack <span className="muted num" style={{ fontWeight: 500 }}>{items.length}</span></h2>
+            {items.map((item) => <MediaItem key={item.id} item={item} />)}
+            {items.length === 0 && <p className="muted">No files are available yet.</p>}
           </section>
-        </>
-      )}
+        ) : previews.length > 0 && signedIn ? (
+          <section aria-labelledby="prev-h" className="stack">
+            <h2 id="prev-h">Preview</h2>
+            {previews.map((item) => <MediaItem key={item.id} item={item} />)}
+          </section>
+        ) : null}
+      </div>
+
+      <aside className="product-panel panel">
+        {creator && <CreatorChip handle={creator.handle} name={creatorName?.display_name} />}
+        <h1>{pack.title}</h1>
+        {pack.description && <p className="product-desc">{pack.description}</p>}
+        {access.granted ? (
+          <p className="pill live" style={{ width: "fit-content" }}>
+            {access.isOwner
+              ? "Your pack"
+              : access.expiresAt
+                ? `Access until ${access.expiresAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Lisbon" })}`
+                : "Unlimited access"}
+          </p>
+        ) : (
+          <>
+            <div className="product-price">
+              <span className="price">{price}</span>
+              <span className="muted">{formatAccessDuration(pack.access_days)}. One-time payment, no subscription.</span>
+            </div>
+            {pack.status !== "published" ? (
+              <p className="muted">This pack isn&apos;t for sale right now.</p>
+            ) : !profile ? (
+              <Link href={`/login?next=/p/${pack.id}`} className="button" style={{ width: "100%" }}>Sign in to buy</Link>
+            ) : profile.age_verification !== "verified" ? (
+              <Link href="/account" className="button" style={{ width: "100%" }}>Verify your age to buy</Link>
+            ) : (
+              <BuyBox item={{ kind: "pack", id: pack.id }} consentText={CONSENT_TEXTS.immediate_access_waiver.text} priceLabel={price} />
+            )}
+          </>
+        )}
+        <p className="trust"><Images size={15} /> Files are shown only after a safety scan.</p>
+        <p className="trust"><ShieldCheck size={15} /> Creators are ID-verified before they can sell.</p>
+      </aside>
     </main>
   );
 }

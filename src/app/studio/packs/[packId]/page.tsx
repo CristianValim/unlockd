@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ArrowLeft, File as FileIcon, Film, Image as ImageIcon, Trash2 } from "lucide-react";
+import { thumbnailUrl } from "@/lib/storage/thumbnails";
+import { ThumbnailUploader } from "@/components/studio/ThumbnailUploader";
 import { notFound } from "next/navigation";
 import { requireCreator } from "@/lib/creator";
 import { formatAccessShort } from "@/lib/access/duration";
@@ -27,7 +30,7 @@ export default async function EditPackPage({
 
   const { data: pack } = await supabase
     .from("packs")
-    .select("id, title, description, price_cents, currency, access_days, status")
+    .select("id, title, description, price_cents, currency, access_days, status, thumbnail_key, thumbnail_scan")
     .eq("id", packId)
     .eq("creator_id", creator.id)
     .maybeSingle();
@@ -42,91 +45,97 @@ export default async function EditPackPage({
     supabase.from("purchases").select("id", { count: "exact", head: true }).eq("pack_id", packId).eq("status", "paid"),
   ]);
 
+  const thumb = await thumbnailUrl(pack.thumbnail_key, pack.thumbnail_scan);
+
   return (
-    <main className="stack">
-      <p><Link href="/studio">← Studio</Link></p>
-      <div className="row">
-        <h1 style={{ margin: 0 }}>{pack.title}</h1>
-        <span className={`badge ${pack.status === "published" ? "ok" : "warn"}`}>{pack.status}</span>
+    <main>
+      <Link href="/studio" className="back-link"><ArrowLeft size={16} /> Studio</Link>
+      <div className="page-head">
+        <h1>{pack.title}</h1>
+        <span className={`status ${pack.status === "published" ? "paid" : pack.status === "suspended" ? "refunded" : "pending"}`}>{pack.status}</span>
       </div>
-      <p className="muted">
-        {formatPrice(pack.price_cents, pack.currency)} · {formatAccessShort(pack.access_days)} · {sales ?? 0} sale(s)
+      <p className="muted" style={{ marginTop: "-0.5rem" }}>
+        {formatPrice(pack.price_cents, pack.currency)} · {formatAccessShort(pack.access_days)} · {sales ?? 0} sold
       </p>
       {error && ERRORS[error] && <p className="error">{ERRORS[error]}</p>}
-
-      {pack.status !== "suspended" && (
-        <div className="row">
-          {pack.status === "published" ? (
-            <form action={setPackStatus}>
-              <input type="hidden" name="pack_id" value={pack.id} />
-              <input type="hidden" name="status" value="draft" />
-              <button type="submit" className="secondary">Unpublish</button>
-            </form>
-          ) : (
-            <form action={setPackStatus}>
-              <input type="hidden" name="pack_id" value={pack.id} />
-              <input type="hidden" name="status" value="published" />
-              <button type="submit">Publish</button>
-            </form>
-          )}
-          {pack.status === "published" && <Link href={`/p/${pack.id}`}>View public page</Link>}
-        </div>
-      )}
       {pack.status === "suspended" && <p className="error">This pack was suspended by moderation.</p>}
 
-      <section>
-        <h2>Files</h2>
-        <p className="muted">Mark files as preview to show them to everyone on the pack page. Files are only shown after the safety scan.</p>
-        <ul className="list">
-          {(items ?? []).map((item) => (
-            <li key={item.id} className="row" style={{ justifyContent: "space-between" }}>
-              <span>
-                {item.kind} · {item.mime_type} · {item.size_bytes ? `${(item.size_bytes / 1024 / 1024).toFixed(1)} MB` : "uploading"}{" "}
-                <span className={`badge ${item.csam_scan_status === "clean" ? "ok" : "warn"}`}>
+      <div className="studio-split">
+        <section className="panel">
+          <h2>Thumbnail</h2>
+          <ThumbnailUploader target="pack" id={pack.id} url={thumb} scan={pack.thumbnail_scan} />
+        </section>
+        {pack.status !== "suspended" && (
+          <section className="panel">
+            <h2>Details</h2>
+            <EditPackForm
+              packId={pack.id}
+              defaults={{
+                title: pack.title,
+                description: pack.description,
+                price_cents: pack.price_cents,
+                access_days: pack.access_days,
+              }}
+            />
+          </section>
+        )}
+      </div>
+
+      <section aria-labelledby="files-h">
+        <div className="section-head">
+          <h2 id="files-h">Files <span className="muted num" style={{ fontWeight: 500 }}>{items?.length ?? 0}</span></h2>
+          {pack.status !== "suspended" && <Uploader packId={pack.id} />}
+        </div>
+        <p className="muted" style={{ marginTop: 0 }}>Files marked as preview are shown to everyone on the pack page. Files appear only after the safety scan.</p>
+        {items && items.length > 0 ? (
+          <ul className="notif-list">
+            {items.map((item) => (
+              <li key={item.id} className="file-row">
+                <span className="kind-icon" aria-hidden="true">{item.kind === "video" ? <Film size={17} /> : item.kind === "image" ? <ImageIcon size={17} /> : <FileIcon size={17} />}</span>
+                <span className="txt">
+                  <b>{item.mime_type}</b>
+                  <span className="muted">{item.size_bytes ? `${(item.size_bytes / 1024 / 1024).toFixed(1)} MB` : "Uploading"}</span>
+                </span>
+                <span className={`status ${item.csam_scan_status === "clean" ? "paid" : item.csam_scan_status === "flagged" ? "refunded" : "pending"}`}>
                   {item.csam_scan_status === "clean" ? "scanned" : item.csam_scan_status}
                 </span>
-                {item.is_preview && <span className="badge"> preview</span>}
-              </span>
-              <span className="row">
+                {item.is_preview && <span className="pill lilac">Preview</span>}
                 <form action={toggleItemPreview}>
                   <input type="hidden" name="pack_id" value={pack.id} />
                   <input type="hidden" name="item_id" value={item.id} />
                   <input type="hidden" name="is_preview" value={String(!item.is_preview)} />
-                  <button type="submit" className="link">{item.is_preview ? "Remove preview" : "Make preview"}</button>
+                  <button type="submit" className="ghost small">{item.is_preview ? "Remove preview" : "Make preview"}</button>
                 </form>
                 <form action={deleteItem}>
                   <input type="hidden" name="pack_id" value={pack.id} />
                   <input type="hidden" name="item_id" value={item.id} />
-                  <button type="submit" className="link">Delete</button>
+                  <button type="submit" className="icon-btn" aria-label="Delete file"><Trash2 size={16} /></button>
                 </form>
-              </span>
-            </li>
-          ))}
-          {items?.length === 0 && <li className="muted">No files yet.</li>}
-        </ul>
-        {pack.status !== "suspended" && <Uploader packId={pack.id} />}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="empty"><p>No files yet. Add photos, videos, audio or PDFs.</p></div>
+        )}
       </section>
 
       {pack.status !== "suspended" && (
-        <section>
-          <h2>Details</h2>
-          <EditPackForm
-            packId={pack.id}
-            defaults={{
-              title: pack.title,
-              description: pack.description,
-              price_cents: pack.price_cents,
-              access_days: pack.access_days,
-            }}
-          />
-        </section>
-      )}
-
-      {pack.status === "draft" && !sales && (
-        <form action={deletePack}>
-          <input type="hidden" name="pack_id" value={pack.id} />
-          <button type="submit" className="secondary">Delete draft</button>
-        </form>
+        <div className="row" style={{ marginTop: "1.75rem" }}>
+          <form action={setPackStatus}>
+            <input type="hidden" name="pack_id" value={pack.id} />
+            <input type="hidden" name="status" value={pack.status === "published" ? "draft" : "published"} />
+            <button type="submit" className={pack.status === "published" ? "secondary" : ""}>
+              {pack.status === "published" ? "Unpublish" : "Publish"}
+            </button>
+          </form>
+          {pack.status === "published" && <Link href={`/p/${pack.id}`} className="button ghost">View public page</Link>}
+          {pack.status === "draft" && !sales && (
+            <form action={deletePack}>
+              <input type="hidden" name="pack_id" value={pack.id} />
+              <button type="submit" className="danger">Delete draft</button>
+            </form>
+          )}
+        </div>
       )}
     </main>
   );

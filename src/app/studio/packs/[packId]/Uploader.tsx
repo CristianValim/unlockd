@@ -40,8 +40,8 @@ export function Uploader({ packId }: { packId: string }) {
   }
 
   return (
-    <div className="stack" style={{ gap: "0.5rem" }}>
-      <label className="button secondary" style={{ width: "fit-content" }}>
+    <div style={{ display: "grid", gap: "0.35rem", justifyItems: "end" }}>
+      <label className="button secondary small">
         {busy ? "Uploading…" : "Add files"}
         <input
           type="file"
@@ -52,7 +52,7 @@ export function Uploader({ packId }: { packId: string }) {
           onChange={(e) => e.target.files?.length && upload(e.target.files)}
         />
       </label>
-      {status && <p className="muted" role="status">{status}</p>}
+      {status && <p className="muted small-note" role="status">{status}</p>}
     </div>
   );
 }

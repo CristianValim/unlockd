@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Images, ShieldCheck } from "lucide-react";
-import { Avatar } from "@/components/ui/Avatar";
 import { SampleArt } from "@/components/ui/SampleArt";
+import { Cover } from "@/components/product/Cover";
+import { CreatorChip } from "@/components/product/CreatorChip";
 import { formatAccessDuration } from "@/lib/access/duration";
 import { formatPrice } from "@/lib/money";
 import { getViewer } from "@/lib/data";
@@ -18,42 +19,34 @@ export async function SamplePack({ id }: { id: string }) {
   const price = formatPrice(pack.priceCents, pack.currency);
 
   return (
-    <main>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(16rem, 1fr)", gap: "1.5rem", alignItems: "start" }} className="pack-layout">
-        <div className="stack">
-          <div className="veiled" style={{ borderRadius: "var(--r-lg)" }}>
-            <div className="under"><SampleArt seed={pack.coverSeed} ratio={4 / 3} label={null} /></div>
-            <div className="veil">
-              <span className="lock"><Images size={18} /></span>
-              <p>{pack.itemCount} photos and clips unlock after purchase</p>
+    <main className="product">
+      <div className="product-media">
+        <Cover url={null} seed={pack.coverSeed} blurred={!viewer.signedIn} next={`/p/${pack.id}`} caption={`Sample · ${pack.itemCount} items`} />
+        {viewer.signedIn && (
+          <section aria-labelledby="prev-h">
+            <h2 id="prev-h">Preview</h2>
+            <div className="preview-row">
+              {[1, 2, 3].map((i) => <SampleArt key={i} seed={pack.coverSeed + i} ratio={1} label={null} />)}
             </div>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "4px", borderRadius: "var(--r)", overflow: "hidden" }}>
-            {[1, 2, 3].map((i) => <SampleArt key={i} seed={pack.coverSeed + i} ratio={1} label={i === 1 ? "Preview" : null} />)}
-          </div>
-        </div>
-        <aside className="panel stack" style={{ position: "sticky", top: "1.5rem" }}>
-          <Link href={`/u/${profile.handle}?tab=packs`} style={{ display: "flex", gap: "0.6rem", alignItems: "center", textDecoration: "none" }}>
-            <Avatar person={profile} size={2.25} />
-            <span style={{ display: "grid", lineHeight: 1.25 }}>
-              <b style={{ fontWeight: 600 }}>{profile.name}</b>
-              <span className="muted" style={{ fontSize: "0.8125rem" }}>@{profile.handle}</span>
-            </span>
-          </Link>
-          <h1 style={{ margin: 0 }}>{pack.title}</h1>
-          <p className="muted" style={{ margin: 0 }}>{pack.description}</p>
-          <div className="price">{price}</div>
-          <p style={{ margin: 0, fontSize: "0.875rem" }}>{formatAccessDuration(pack.accessDays)}. One-time payment, no subscription.</p>
-          {viewer.signedIn ? (
-            <button type="button" disabled>Sample pack: checkout disabled</button>
-          ) : (
-            <Link href={`/login?next=/p/${pack.id}`} className="button">Sign in to buy</Link>
-          )}
-          <p className="muted" style={{ margin: 0, fontSize: "0.8125rem", display: "flex", gap: "0.4rem", alignItems: "center" }}>
-            <ShieldCheck size={15} /> Creators are ID-verified before they can sell.
-          </p>
-        </aside>
+          </section>
+        )}
       </div>
+      <aside className="product-panel panel">
+        <CreatorChip handle={profile.handle} name={profile.name} online={profile.online} />
+        <h1>{pack.title}</h1>
+        <p className="product-desc">{pack.description}</p>
+        <div className="product-price">
+          <span className="price">{price}</span>
+          <span className="muted">{formatAccessDuration(pack.accessDays)}. One-time payment, no subscription.</span>
+        </div>
+        {viewer.signedIn ? (
+          <button type="button" disabled style={{ width: "100%" }}>Sample pack: checkout disabled</button>
+        ) : (
+          <Link href={`/login?next=/p/${pack.id}`} className="button" style={{ width: "100%" }}>Sign in to buy</Link>
+        )}
+        <p className="trust"><Images size={15} /> {pack.itemCount} photos and clips unlock after purchase.</p>
+        <p className="trust"><ShieldCheck size={15} /> Creators are ID-verified before they can sell.</p>
+      </aside>
     </main>
   );
 }

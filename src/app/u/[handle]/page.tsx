@@ -124,7 +124,7 @@ export default async function ProfilePage({
           </div>
         )
       ) : tab === "packs" ? (
-        profile.packs.length ? <PackGrid packs={profile.packs} /> : <NoPacks own={own} />
+        profile.packs.length ? <PackGrid packs={profile.packs} signedIn={viewer.signedIn} /> : <NoPacks own={own} />
       ) : tab === "services" ? (
         <ServiceList services={profile.services} person={profile} signedIn={viewer.signedIn} own={own} />
       ) : (

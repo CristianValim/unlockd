@@ -3,7 +3,8 @@ import { cache } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { categories, sample, store } from "./mock";
 import { readPref } from "./prefs";
-import type { ChatMessage, Comment, Earnings, Notification, Pack, Post, Profile, ProfileSummary } from "./types";
+import { thumbnailUrl } from "@/lib/storage/thumbnails";
+import type { ChatMessage, Comment, Earnings, Notification, Pack, Post, Profile, ProfileSummary, Service } from "./types";
 
 export type { ChatMessage, Comment, Earnings, Feedback, Media, Notification, Pack, Payout, Post, Profile, ProfileSummary, Sale, Service } from "./types";
 
@@ -294,26 +295,47 @@ async function realProfile(handle: string): Promise<Profile | null> {
       .eq("handle", handle)
       .maybeSingle<PersonRow>();
     if (!person) return null;
-    const [{ data: creator }, { data: packRows }, posts] = await Promise.all([
+    const [{ data: creator }, { data: packRows }, { data: serviceRows }, posts] = await Promise.all([
       c.supabase.from("creators").select("bio, created_at").eq("id", person.id).maybeSingle(),
       c.supabase
         .from("packs")
-        .select("id, title, description, price_cents, currency, access_days")
+        .select("id, title, description, price_cents, currency, access_days, thumbnail_key, thumbnail_scan")
+        .eq("creator_id", person.id)
+        .eq("status", "published")
+        .order("created_at", { ascending: false }),
+      c.supabase
+        .from("services")
+        .select("id, title, description, price_cents, currency, delivery, thumbnail_key, thumbnail_scan")
         .eq("creator_id", person.id)
         .eq("status", "published")
         .order("created_at", { ascending: false }),
       realPosts({ authorId: person.id }),
     ]);
-    const packs: Pack[] = (packRows ?? []).map((p, i) => ({
-      id: p.id,
-      title: p.title,
-      description: p.description ?? "",
-      priceCents: p.price_cents,
-      currency: p.currency,
-      accessDays: p.access_days,
-      itemCount: 0,
-      coverSeed: hueFor(p.id) + i,
-    }));
+    const packs: Pack[] = await Promise.all(
+      (packRows ?? []).map(async (p) => ({
+        id: p.id,
+        title: p.title,
+        description: p.description ?? "",
+        priceCents: p.price_cents,
+        currency: p.currency,
+        accessDays: p.access_days,
+        itemCount: 0,
+        coverSeed: hueFor(p.id),
+        thumbnailUrl: await thumbnailUrl(p.thumbnail_key, p.thumbnail_scan),
+      })),
+    );
+    const services: Service[] = await Promise.all(
+      (serviceRows ?? []).map(async (sv) => ({
+        id: sv.id,
+        title: sv.title,
+        description: sv.description ?? "",
+        priceCents: sv.price_cents,
+        currency: sv.currency,
+        detail: sv.delivery ?? "",
+        coverSeed: hueFor(sv.id),
+        thumbnailUrl: await thumbnailUrl(sv.thumbnail_key, sv.thumbnail_scan),
+      })),
+    );
     return {
       id: person.id,
       handle: person.handle,
@@ -327,7 +349,7 @@ async function realProfile(handle: string): Promise<Profile | null> {
       joinedAt: creator?.created_at ?? new Date().toISOString(),
       posts,
       packs,
-      services: [],
+      services,
       feedback: [],
     };
   } catch {

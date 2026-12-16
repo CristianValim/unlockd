@@ -1,17 +1,46 @@
 import Link from "next/link";
-import { Images } from "lucide-react";
+import { Images, Lock } from "lucide-react";
 import { SampleArt } from "@/components/ui/SampleArt";
 import { formatAccessShort } from "@/lib/access/duration";
 import { formatPrice } from "@/lib/money";
 import type { Pack } from "@/lib/data";
 
-export function PackGrid({ packs }: { packs: Pack[] }) {
+/** Thumbnail for a card: the real image, or generated art. Blurred for signed-out visitors. */
+export function CardThumb({
+  url,
+  seed,
+  ratio,
+  label,
+  blurred,
+}: {
+  url?: string | null;
+  seed: number;
+  ratio: number;
+  label?: string | null;
+  blurred: boolean;
+}) {
+  const art = url ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={url} alt="" className="cover-img" />
+  ) : (
+    <SampleArt seed={seed} ratio={ratio} label={blurred ? null : label} />
+  );
+  if (!blurred) return art;
+  return (
+    <span className="veiled card-veil">
+      <span className="under">{art}</span>
+      <span className="veil"><span className="lock" aria-hidden="true"><Lock size={15} /></span></span>
+    </span>
+  );
+}
+
+export function PackGrid({ packs, signedIn }: { packs: Pack[]; signedIn: boolean }) {
   return (
     <div className="pack-grid">
       {packs.map((p) => (
         <Link key={p.id} href={`/p/${p.id}`} className="pack-card">
           <span className="cover">
-            <SampleArt seed={p.coverSeed} ratio={4 / 3} label={p.itemCount ? `${p.itemCount} items` : null} />
+            <CardThumb url={p.thumbnailUrl} seed={p.coverSeed} ratio={4 / 3} label={p.itemCount ? `${p.itemCount} items` : null} blurred={!signedIn} />
           </span>
           <span className="body">
             <h3>{p.title}</h3>

@@ -58,6 +58,8 @@ export type Pack = {
   accessDays: number | null;
   itemCount: number;
   coverSeed: number;
+  /** Signed URL of the scanned thumbnail, when there is one. */
+  thumbnailUrl?: string | null;
 };
 
 export type Service = {
@@ -68,6 +70,8 @@ export type Service = {
   currency: string;
   /** e.g. "Delivered in 3 days", "15 minutes". */
   detail: string;
+  thumbnailUrl?: string | null;
+  coverSeed?: number;
 };
 
 export type Feedback = {

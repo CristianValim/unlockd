@@ -14,7 +14,7 @@ export default async function MockCheckoutPage({ params }: { params: Promise<{ p
   const { supabase, user } = await requireUser(`/dev/checkout/${purchaseId}`);
   const { data: purchase } = await supabase
     .from("purchases")
-    .select("id, amount_cents, currency, access_days, status, pack_id")
+    .select("id, amount_cents, currency, access_days, status, pack_id, service_id")
     .eq("id", purchaseId)
     .eq("buyer_id", user.id)
     .maybeSingle();
@@ -35,7 +35,7 @@ export default async function MockCheckoutPage({ params }: { params: Promise<{ p
       <h1>Test checkout</h1>
       <p className="error">Development only. No real payment is made.</p>
       <p>
-        {formatPrice(purchase.amount_cents, purchase.currency)} · {formatAccessDuration(purchase.access_days)} · status: {purchase.status}
+        {formatPrice(purchase.amount_cents, purchase.currency)} · {purchase.service_id ? "Service" : formatAccessDuration(purchase.access_days)} · status: {purchase.status}
       </p>
       {purchase.status === "pending" && (
         <form action={pay}>

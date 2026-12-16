@@ -14,3 +14,12 @@ export async function submitForScan(itemId: string, _storageKey: string): Promis
   }
   console.warn(`CSAM scan provider not configured; item ${itemId} stays pending`);
 }
+
+/** STUB: same as submitForScan, for a pack or service thumbnail. Shown only once 'clean'. */
+export async function submitThumbnailForScan(table: "packs" | "services", id: string, _storageKey: string): Promise<void> {
+  if (devAutoVerifyEnabled()) {
+    await createAdminClient().from(table).update({ thumbnail_scan: "clean" }).eq("id", id);
+    return;
+  }
+  console.warn(`CSAM scan provider not configured; thumbnail of ${table} ${id} stays pending`);
+}
