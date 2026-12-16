@@ -23,7 +23,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h1 style={{ margin: 0 }}>Studio</h1>
         <div className="row">
-          <Link href={`/c/${creator.handle}`}>Public page</Link>
+          <Link href={`/u/${creator.handle}`}>Public page</Link>
           <Link href="/studio/posts">Posts</Link>
           <Link href="/studio/packs/new" className="button">New pack</Link>
         </div>

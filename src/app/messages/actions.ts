@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth";
 export async function startConversation(formData: FormData) {
   const creatorId = String(formData.get("creator_id"));
   const handle = String(formData.get("handle"));
-  const { supabase, user } = await requireUser(`/c/${handle}`);
+  const { supabase, user } = await requireUser(`/u/${handle}`);
 
   const { data: existing } = await supabase
     .from("conversations")
@@ -23,6 +23,6 @@ export async function startConversation(formData: FormData) {
     .insert({ creator_id: creatorId, buyer_id: user.id })
     .select("id")
     .single();
-  if (error) redirect(`/c/${handle}?error=chat`);
+  if (error) redirect(`/u/${handle}?error=chat`);
   redirect(`/messages/${data.id}`);
 }

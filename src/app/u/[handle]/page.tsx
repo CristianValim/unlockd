@@ -1,0 +1,130 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { CalendarDays, FileText, MapPin } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
+import { ChatButton } from "@/components/ui/ChatButton";
+import { FollowButton } from "@/components/ui/FollowButton";
+import { MoreMenu } from "@/components/ui/MoreMenu";
+import { PostCard } from "@/components/feed/PostCard";
+import { NoPacks, PackGrid } from "@/components/profile/PackGrid";
+import { ServiceList } from "@/components/profile/Services";
+import { FeedbackList } from "@/components/profile/FeedbackList";
+import { getProfile, getSavedIds, getViewer, isBlocked, isFollowing } from "@/lib/data";
+import { monthYear } from "@/lib/format";
+
+type Tab = "posts" | "packs" | "services" | "feedback";
+
+export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
+  const { handle } = await params;
+  return { title: `@${handle} · Unlockd` };
+}
+
+export default async function ProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<{ tab?: string; error?: string }>;
+}) {
+  const { handle } = await params;
+  const { tab: rawTab, error } = await searchParams;
+  const [profile, viewer] = await Promise.all([getProfile(handle), getViewer()]);
+  if (!profile) notFound();
+
+  const creator = profile.kind === "creator";
+  const tabs: Tab[] = creator ? ["posts", "packs", "services", "feedback"] : ["posts"];
+  const tab: Tab = tabs.includes(rawTab as Tab) ? (rawTab as Tab) : "posts";
+  const own = viewer.userId === profile.id;
+  const [following, blocked, savedIds] = await Promise.all([
+    isFollowing(profile.handle),
+    isBlocked(profile.handle),
+    viewer.signedIn ? getSavedIds() : Promise.resolve([] as string[]),
+  ]);
+
+  const counts: Record<Tab, number> = {
+    posts: profile.posts.length,
+    packs: profile.packs.length,
+    services: profile.services.length,
+    feedback: profile.feedback.length,
+  };
+  const label: Record<Tab, string> = { posts: "Posts", packs: "Packs", services: "Services", feedback: "Feedback" };
+
+  return (
+    <main>
+      <header className="profile-head">
+        <Avatar person={profile} size={6} />
+        <div>
+          <h1>
+            {profile.name}
+            {creator && <span className="pill lilac">Creator</span>}
+            {profile.online && <span className="pill live">Online</span>}
+          </h1>
+          <span className="handle">@{profile.handle}</span>
+          {profile.bio && <p className="bio">{profile.bio}</p>}
+          <div className="meta">
+            {profile.location && <span><MapPin size={14} /> {profile.location}</span>}
+            <span><CalendarDays size={14} /> Joined {monthYear(profile.joinedAt)}</span>
+          </div>
+          {!own && (
+            <div className="actions">
+              {blocked ? (
+                <p className="muted" style={{ margin: 0 }}>You blocked @{profile.handle}. Unblock from the menu to see their posts again.</p>
+              ) : (
+                <>
+                  {viewer.signedIn ? (
+                    <FollowButton handle={profile.handle} following={following} />
+                  ) : (
+                    <Link href={`/login?next=/u/${profile.handle}`} className="button">Follow</Link>
+                  )}
+                  {creator && <ChatButton person={profile} signedIn={viewer.signedIn} />}
+                </>
+              )}
+              <MoreMenu handle={profile.handle} name={profile.name} path={`/u/${profile.handle}`} label="Profile options" />
+            </div>
+          )}
+          {own && (
+            <div className="actions">
+              <Link href="/account" className="button secondary">Edit profile</Link>
+              {creator && <Link href="/studio" className="button secondary">Open studio</Link>}
+            </div>
+          )}
+          {error === "chat" && <p className="error">Chat opens once you have access to one of this creator&apos;s packs.</p>}
+        </div>
+      </header>
+
+      {tabs.length > 1 && (
+        <nav className="tabs" aria-label="Profile sections">
+          {tabs.map((t) => (
+            <Link key={t} href={t === "posts" ? `/u/${profile.handle}` : `/u/${profile.handle}?tab=${t}`} aria-current={t === tab ? "page" : undefined} scroll={false}>
+              {label[t]} <span className="n">{counts[t]}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      {blocked ? null : tab === "posts" ? (
+        profile.posts.length === 0 ? (
+          <div className="empty">
+            <FileText size={28} />
+            <h3>No posts yet</h3>
+            <p>{own ? "Share an update with your followers." : `When ${profile.name} posts, it shows up here.`}</p>
+            {own && creator && <Link href="/studio/posts" className="button small">Write a post</Link>}
+          </div>
+        ) : (
+          <div className="feed" style={{ maxWidth: "38rem" }}>
+            {profile.posts.map((p) => (
+              <PostCard key={p.id} post={p} signedIn={viewer.signedIn} saved={savedIds.includes(p.id)} ownsIt={own} />
+            ))}
+          </div>
+        )
+      ) : tab === "packs" ? (
+        profile.packs.length ? <PackGrid packs={profile.packs} /> : <NoPacks own={own} />
+      ) : tab === "services" ? (
+        <ServiceList services={profile.services} person={profile} signedIn={viewer.signedIn} own={own} />
+      ) : (
+        <FeedbackList items={profile.feedback} name={profile.name} />
+      )}
+    </main>
+  );
+}

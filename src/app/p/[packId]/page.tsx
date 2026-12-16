@@ -8,10 +8,12 @@ import { formatPrice } from "@/lib/money";
 import { getPreviewItems, type ItemWithUrl } from "@/lib/packs";
 import { signedDownloadUrl } from "@/lib/storage/signed-urls";
 import { MediaItem } from "@/components/MediaItem";
+import { SamplePack } from "@/components/pack/SamplePack";
 import { BuyBox } from "./BuyBox";
 
 export default async function PackPage({ params }: { params: Promise<{ packId: string }> }) {
   const { packId } = await params;
+  if (packId.startsWith("sample-pack-")) return <SamplePack id={packId} />;
   if (!/^[0-9a-f-]{36}$/i.test(packId)) notFound();
   const { supabase, profile } = await getCurrentUser();
 
@@ -49,7 +51,7 @@ export default async function PackPage({ params }: { params: Promise<{ packId: s
     <main className="stack">
       <div>
         <h1 style={{ marginBottom: "0.25rem" }}>{pack.title}</h1>
-        {creator && <Link href={`/c/${creator.handle}`} className="muted">@{creator.handle}</Link>}
+        {creator && <Link href={`/u/${creator.handle}`} className="muted">@{creator.handle}</Link>}
       </div>
       {pack.description && <p style={{ whiteSpace: "pre-wrap" }}>{pack.description}</p>}
 

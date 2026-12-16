@@ -24,9 +24,13 @@ With `DEV_AUTO_VERIFY=true` (ignored in production builds), age verification, cr
 - `/p/[id]`: pack page with previews, paywall and checkout (immediate-access consent).
 - `/api/webhooks/payments`: the only place that grants or revokes access.
 - `/library`: active, expired and past purchases.
-- `/c/[handle]`: creator page with packs and posts; buyers with active access can message the creator (`/messages`).
+- `/`: feed. Signed-out visitors confirm they are 18+, then see posts with adult media blurred; signed-in users see everything except buyers-only posts. "Following" tab and "Online now" creators with chat.
+- `/u/[handle]`: profile with posts; creators also have Packs, Services and Feedback tabs (`/c/[handle]` redirects here). Buyers with active access can message the creator (`/messages`).
+- `/explore` (search and categories), `/notifications`, `/saved`, `/studio/earnings` (balance, sales, payouts).
 - `/report`: DSA content report form.
 
 ## Status
+Sample data: presence, services, feedback, notifications, earnings, post media and sample creators come from `src/lib/data/mock.ts`, read through `src/lib/data/index.ts`. Follows, saved posts and blocks are kept in cookies (`src/lib/data/prefs.ts`) until they have tables. Replace each source in `src/lib/data/index.ts` when it goes live.
+
 Stubbed: payment provider (`src/lib/payments/ccbill.ts`), age verification, creator KYC, CSAM scanning (`src/lib/compliance/`), DSA report review workflow, account deletion UI.
 Legal wording (consent texts, terms) is draft and needs lawyer validation.

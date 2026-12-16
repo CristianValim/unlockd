@@ -5,13 +5,13 @@ import { FormStatus } from "@/components/FormStatus";
 import type { FormState } from "@/app/(auth)/actions";
 import { submitReport } from "./actions";
 
-export function ReportForm() {
+export function ReportForm({ defaultUrl = "" }: { defaultUrl?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitReport, {});
   return (
     <form action={action} className="form">
       <label>
         Link to the content
-        <input name="url" required maxLength={500} />
+        <input name="url" required maxLength={500} defaultValue={defaultUrl} />
       </label>
       <label>
         Reason

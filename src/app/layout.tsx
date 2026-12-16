@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
-import { Header } from "@/components/Header";
+import { Onest } from "next/font/google";
+import { cookies } from "next/headers";
+import { AppShell } from "@/components/shell/AppShell";
+import { AgeGate } from "@/components/shell/AgeGate";
+import { getViewer } from "@/lib/data";
 import "./globals.css";
+
+const onest = Onest({ subsets: ["latin", "latin-ext"], variable: "--font-onest", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Unlockd",
@@ -10,18 +15,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0b0b0f" };
+export const viewport: Viewport = { themeColor: "#17121f" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [viewer, store] = await Promise.all([getViewer(), cookies()]);
+  const showGate = !viewer.signedIn && store.get("ul_adult")?.value !== "1";
   return (
-    <html lang="en">
+    <html lang="en" className={onest.variable}>
       <body>
-        <Header />
-        {children}
-        <footer className="site-footer">
-          <p>18+ only. Unlockd does not allow content involving minors or non-consenting people.</p>
-          <Link href="/report">Report content</Link>
-        </footer>
+        <AppShell>{children}</AppShell>
+        {showGate && <AgeGate />}
       </body>
     </html>
   );
