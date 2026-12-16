@@ -4,7 +4,7 @@
  */
 export const site = {
   brand: "Unlockd",
-  contactEmail: "",
+  contactEmail: "cristianvalimdasilva@gmail.com",
   responseTime: "2 business days",
   billing: {
     processor: "CCBill",
