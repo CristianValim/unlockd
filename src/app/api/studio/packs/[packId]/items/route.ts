@@ -52,6 +52,12 @@ export async function POST(req: Request, { params }: Ctx) {
     .single();
   if (error) return NextResponse.json({ error: "Could not create item" }, { status: 500 });
 
-  const uploadUrl = await signedUploadUrl(storageKey, parsed.data.contentType);
+  let uploadUrl: string;
+  try {
+    uploadUrl = await signedUploadUrl(storageKey, parsed.data.contentType);
+  } catch {
+    await db.from("pack_items").delete().eq("id", item.id);
+    return NextResponse.json({ error: "File storage isn't configured yet" }, { status: 503 });
+  }
   return NextResponse.json({ itemId: item.id, uploadUrl }, { headers: { "Cache-Control": "no-store" } });
 }

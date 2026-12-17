@@ -2,6 +2,33 @@ import "server-only";
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { requireEnv } from "@/lib/env";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * Where files live. Production uses the private S3-compatible bucket (STORAGE_*).
+ * In development, when STORAGE_* is not set, a private Supabase Storage bucket
+ * stands in so uploads can be tested without setting up R2 or B2.
+ */
+const DEV_BUCKET = "dev-content";
+function useDevStorage(): boolean {
+  return !process.env.STORAGE_ENDPOINT && process.env.NODE_ENV !== "production";
+}
+
+let devBucketReady: Promise<void> | undefined;
+function devStorage() {
+  const admin = createAdminClient();
+  devBucketReady ??= (async () => {
+    const { error } = await admin.storage.getBucket(DEV_BUCKET);
+    if (error) {
+      const created = await admin.storage.createBucket(DEV_BUCKET, { public: false });
+      if (created.error && !/exists/i.test(created.error.message)) {
+        devBucketReady = undefined;
+        throw created.error;
+      }
+    }
+  })();
+  return devBucketReady.then(() => admin.storage.from(DEV_BUCKET));
+}
 
 let client: S3Client | undefined;
 
@@ -27,6 +54,13 @@ export function signedDownloadUrl(storageKey: string, accessExpiresAt: Date | nu
     const remaining = Math.floor((accessExpiresAt.getTime() - Date.now()) / 1000);
     ttl = Math.max(1, Math.min(ttl, remaining));
   }
+  if (useDevStorage()) {
+    return devStorage().then(async (b) => {
+      const { data, error } = await b.createSignedUrl(storageKey, ttl);
+      if (error) throw error;
+      return data.signedUrl;
+    });
+  }
   return getSignedUrl(
     s3(),
     new GetObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey }),
@@ -35,7 +69,12 @@ export function signedDownloadUrl(storageKey: string, accessExpiresAt: Date | nu
 }
 
 /** Short-lived URL the creator's browser uses to upload one object directly. */
-export function signedUploadUrl(storageKey: string, contentType: string): Promise<string> {
+export async function signedUploadUrl(storageKey: string, contentType: string): Promise<string> {
+  if (useDevStorage()) {
+    const { data, error } = await (await devStorage()).createSignedUploadUrl(storageKey);
+    if (error) throw error;
+    return data.signedUrl;
+  }
   return getSignedUrl(
     s3(),
     new PutObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey, ContentType: contentType }),
@@ -46,6 +85,11 @@ export function signedUploadUrl(storageKey: string, contentType: string): Promis
 /** Size and type of an uploaded object, or null if it does not exist. */
 export async function headObject(storageKey: string): Promise<{ size: number; contentType?: string } | null> {
   try {
+    if (useDevStorage()) {
+      const { data, error } = await (await devStorage()).info(storageKey);
+      if (error || !data) return null;
+      return { size: data.size ?? 0, contentType: data.contentType };
+    }
     const res = await s3().send(new HeadObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey }));
     return { size: res.ContentLength ?? 0, contentType: res.ContentType };
   } catch {
@@ -54,5 +98,9 @@ export async function headObject(storageKey: string): Promise<{ size: number; co
 }
 
 export async function deleteObject(storageKey: string): Promise<void> {
+  if (useDevStorage()) {
+    await (await devStorage()).remove([storageKey]);
+    return;
+  }
   await s3().send(new DeleteObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey }));
 }

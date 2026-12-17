@@ -8,7 +8,7 @@ Each pack has a one-time price and an access duration set by the creator: a numb
 1. `cp .env.example .env.local` and fill in the empty values (Supabase URL and publishable key are already set; get `SUPABASE_SECRET_KEY` from Dashboard > Project Settings > API Keys).
 2. Supabase project `unlockd` (EU, ref `ssaybplpiidvgeqvwlka`) via the CLI in devDependencies: `npx supabase login`, `npx supabase link --project-ref ssaybplpiidvgeqvwlka`, then `npx supabase db push --dry-run` and `npx supabase db push` to apply `supabase/migrations`. New migrations: `npx supabase migration new <name>`.
 3. Auth settings (site URL, redirect URLs, email confirmation) live in `supabase/config.jsonc`; apply with `npx supabase config push`. Add the production `<NEXT_PUBLIC_SITE_URL>/auth/callback` there before launch.
-4. Create a private bucket (Cloudflare R2 or Backblaze B2) and allow `PUT` and `GET` from the app origin in its CORS settings (uploads go straight from the browser).
+4. Create a private bucket (Cloudflare R2 or Backblaze B2) and allow `PUT` and `GET` from the app origin in its CORS settings (uploads go straight from the browser). In development you can skip this: without `STORAGE_ENDPOINT`, files go to a private Supabase Storage bucket `dev-content` that the app creates on first upload (Supabase free plan: 50 MB per file). Set `DEV_AUTO_VERIFY=true` too, so the scan stub approves uploads.
 5. `npm install && npm run dev`
 
 ### Local testing without providers
