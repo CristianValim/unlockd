@@ -42,7 +42,10 @@ export function ChatThread({
     };
   }, [supabase, conversationId]);
 
-  useEffect(() => bottom.current?.scrollIntoView({ block: "end" }), [messages.length]);
+  useEffect(() => {
+    // Braces matter: newer browsers return a Promise from scrollIntoView, and an effect must not return one.
+    bottom.current?.scrollIntoView({ block: "end" });
+  }, [messages.length]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();

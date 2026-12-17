@@ -11,7 +11,9 @@ export function PreviewChat({ initial, name, draft }: { initial: ChatMessage[]; 
   const [messages, setMessages] = useState(initial);
   const [text, setText] = useState(draft ?? "");
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [messages.length]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [messages.length]);
 
   function send(e: React.FormEvent) {
     e.preventDefault();
