@@ -9,16 +9,19 @@ export function Cover({
   blurred,
   next,
   caption,
+  pos,
 }: {
   url: string | null;
   seed: number;
   blurred: boolean;
   next: string;
   caption?: string;
+  /** Focal point (CSS object-position). */
+  pos?: string;
 }) {
   const art = url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt="" className="cover-img" />
+    <img src={url} alt="" className="cover-img" style={pos ? { objectPosition: pos } : undefined} />
   ) : (
     <SampleArt seed={seed} ratio={4 / 3} label={null} />
   );

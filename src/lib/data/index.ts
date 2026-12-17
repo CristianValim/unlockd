@@ -5,6 +5,7 @@ import { categories, sample, store } from "./mock";
 import { readPref } from "./prefs";
 import { thumbnailUrl } from "@/lib/storage/thumbnails";
 import { hueFor } from "@/lib/hue";
+import { focusPos } from "@/lib/thumb-focus";
 import type { ChatMessage, Comment, Earnings, Feedback, Notification, Pack, Post, Profile, ProfileSummary, Service } from "./types";
 
 export type { ChatMessage, Comment, Earnings, Feedback, Media, Notification, Pack, Payout, Post, Profile, ProfileSummary, Sale, Service } from "./types";
@@ -387,13 +388,13 @@ async function realProfile(handle: string): Promise<Profile | null> {
       c.supabase.from("creators").select("bio, tags, created_at").eq("id", person.id).maybeSingle(),
       c.supabase
         .from("packs")
-        .select("id, title, description, price_cents, currency, access_days, thumbnail_key, thumbnail_scan")
+        .select("id, title, description, price_cents, currency, access_days, thumbnail_key, thumbnail_scan, thumb_x, thumb_y")
         .eq("creator_id", person.id)
         .eq("status", "published")
         .order("created_at", { ascending: false }),
       c.supabase
         .from("services")
-        .select("id, title, description, price_cents, currency, delivery, thumbnail_key, thumbnail_scan")
+        .select("id, title, description, price_cents, currency, delivery, thumbnail_key, thumbnail_scan, thumb_x, thumb_y")
         .eq("creator_id", person.id)
         .eq("status", "published")
         .order("created_at", { ascending: false }),
@@ -411,6 +412,7 @@ async function realProfile(handle: string): Promise<Profile | null> {
         itemCount: 0,
         coverSeed: hueFor(p.id),
         thumbnailUrl: await thumbnailUrl(p.thumbnail_key, p.thumbnail_scan),
+        thumbnailPos: focusPos(p.thumb_x, p.thumb_y),
       })),
     );
     const services: Service[] = await Promise.all(
@@ -423,6 +425,7 @@ async function realProfile(handle: string): Promise<Profile | null> {
         detail: sv.delivery ?? "",
         coverSeed: hueFor(sv.id),
         thumbnailUrl: await thumbnailUrl(sv.thumbnail_key, sv.thumbnail_scan),
+        thumbnailPos: focusPos(sv.thumb_x, sv.thumb_y),
       })),
     );
     return {

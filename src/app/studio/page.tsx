@@ -1,3 +1,4 @@
+import { focusPos } from "@/lib/thumb-focus";
 import Link from "next/link";
 import { BadgeCheck, HandHeart, Images, MessageCircle, Plus, ShieldAlert, Wallet } from "lucide-react";
 import { requireCreator } from "@/lib/creator";
@@ -28,12 +29,12 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
   const [{ data: packs }, { data: services }, { data: orders }] = await Promise.all([
     supabase
       .from("packs")
-      .select("id, title, price_cents, currency, access_days, status, thumbnail_key, thumbnail_scan")
+      .select("id, title, price_cents, currency, access_days, status, thumbnail_key, thumbnail_scan, thumb_x, thumb_y")
       .eq("creator_id", creator.id)
       .order("created_at", { ascending: false }),
     supabase
       .from("services")
-      .select("id, title, price_cents, currency, delivery, status, thumbnail_key, thumbnail_scan")
+      .select("id, title, price_cents, currency, delivery, status, thumbnail_key, thumbnail_scan, thumb_x, thumb_y")
       .eq("creator_id", creator.id)
       .order("created_at", { ascending: false }),
     supabase
@@ -133,7 +134,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
                 <span className="cover">
                   {packThumbs[i] ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={packThumbs[i]!} alt="" className="cover-img" />
+                    <img src={packThumbs[i]!} alt="" className="cover-img" style={{ objectPosition: focusPos(p.thumb_x, p.thumb_y) }} />
                   ) : (
                     <SampleArt seed={i + 3} ratio={4 / 3} label={p.thumbnail_scan === "pending" ? "Scanning thumbnail" : "No thumbnail"} />
                   )}
@@ -174,7 +175,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
                   <span className="s-thumb">
                     {serviceThumbs[i] ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={serviceThumbs[i]!} alt="" />
+                      <img src={serviceThumbs[i]!} alt="" style={{ objectPosition: focusPos(s.thumb_x, s.thumb_y) }} />
                     ) : (
                       <SampleArt seed={i + 40} ratio={1} label={null} />
                     )}

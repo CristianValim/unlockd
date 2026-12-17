@@ -11,7 +11,8 @@ import { getPreviewItems, type ItemWithUrl } from "@/lib/packs";
 import { signedDownloadUrl } from "@/lib/storage/signed-urls";
 import { thumbnailUrl } from "@/lib/storage/thumbnails";
 import { hueFor } from "@/lib/data";
-import { MediaItem } from "@/components/MediaItem";
+import { focusPos } from "@/lib/thumb-focus";
+import { PackGallery } from "@/components/pack/PackGallery";
 import { SamplePack } from "@/components/pack/SamplePack";
 import { BuyBox } from "@/components/product/BuyBox";
 import { Cover } from "@/components/product/Cover";
@@ -28,7 +29,7 @@ export default async function PackPage({ params }: { params: Promise<{ packId: s
   // RLS: published packs, the owner's own, or packs the buyer paid for.
   const { data: pack } = await supabase
     .from("packs")
-    .select("id, title, description, price_cents, currency, access_days, status, thumbnail_key, thumbnail_scan, creator_id, creators(handle)")
+    .select("id, title, description, price_cents, currency, access_days, status, thumbnail_key, thumbnail_scan, thumb_x, thumb_y, creator_id, creators(handle)")
     .eq("id", packId)
     .maybeSingle();
   if (!pack) notFound();
@@ -63,17 +64,17 @@ export default async function PackPage({ params }: { params: Promise<{ packId: s
   return (
     <main className="product">
       <div className="product-media">
-        <Cover url={thumb} seed={hueFor(pack.id)} blurred={!signedIn} next={`/p/${pack.id}`} />
+        <Cover url={thumb} seed={hueFor(pack.id)} blurred={!signedIn} next={`/p/${pack.id}`} pos={focusPos(pack.thumb_x, pack.thumb_y)} />
         {access.granted ? (
           <section aria-labelledby="files-h" className="stack">
             <h2 id="files-h">In this pack <span className="muted num" style={{ fontWeight: 500 }}>{items.length}</span></h2>
-            {items.map((item) => <MediaItem key={item.id} item={item} />)}
+            <PackGallery items={items} />
             {items.length === 0 && <p className="muted">No files are available yet.</p>}
           </section>
         ) : previews.length > 0 && signedIn ? (
           <section aria-labelledby="prev-h" className="stack">
             <h2 id="prev-h">Preview</h2>
-            {previews.map((item) => <MediaItem key={item.id} item={item} />)}
+            <PackGallery items={previews} />
           </section>
         ) : null}
       </div>

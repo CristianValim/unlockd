@@ -28,7 +28,7 @@ export default async function EditServicePage({
   const { supabase, creator } = await requireCreator(`/studio/services/${serviceId}`);
   const { data: service } = await supabase
     .from("services")
-    .select("id, title, description, price_cents, currency, delivery, status, thumbnail_key, thumbnail_scan")
+    .select("id, title, description, price_cents, currency, delivery, status, thumbnail_key, thumbnail_scan, thumb_x, thumb_y")
     .eq("id", serviceId)
     .eq("creator_id", creator.id)
     .maybeSingle();
@@ -53,7 +53,7 @@ export default async function EditServicePage({
       <div className="studio-split">
         <section className="panel">
           <h2>Thumbnail</h2>
-          <ThumbnailUploader target="service" id={service.id} url={thumb} scan={service.thumbnail_scan} />
+          <ThumbnailUploader target="service" id={service.id} url={thumb} scan={service.thumbnail_scan} x={service.thumb_x} y={service.thumb_y} />
         </section>
         <section className="panel">
           <h2>Details</h2>

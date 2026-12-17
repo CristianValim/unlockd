@@ -21,7 +21,7 @@ export function ServiceList({ services, person, signedIn, own }: { services: Ser
         <li key={s.id}>
           <Link href={own && !s.id.startsWith("sample-") ? `/studio/services/${s.id}` : `/s/${s.id}`} className="service with-thumb">
             <span className="s-thumb">
-              <CardThumb url={s.thumbnailUrl} seed={s.coverSeed ?? hueFor(s.id)} ratio={1} blurred={!signedIn} />
+              <CardThumb url={s.thumbnailUrl} seed={s.coverSeed ?? hueFor(s.id)} ratio={1} blurred={!signedIn} pos={s.thumbnailPos} />
             </span>
             <span className="s-text">
               <h3>{s.title}</h3>

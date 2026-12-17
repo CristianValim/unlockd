@@ -30,7 +30,7 @@ export default async function EditPackPage({
 
   const { data: pack } = await supabase
     .from("packs")
-    .select("id, title, description, price_cents, currency, access_days, status, thumbnail_key, thumbnail_scan")
+    .select("id, title, description, price_cents, currency, access_days, status, thumbnail_key, thumbnail_scan, thumb_x, thumb_y")
     .eq("id", packId)
     .eq("creator_id", creator.id)
     .maybeSingle();
@@ -63,7 +63,7 @@ export default async function EditPackPage({
       <div className="studio-split">
         <section className="panel">
           <h2>Thumbnail</h2>
-          <ThumbnailUploader target="pack" id={pack.id} url={thumb} scan={pack.thumbnail_scan} />
+          <ThumbnailUploader target="pack" id={pack.id} url={thumb} scan={pack.thumbnail_scan} x={pack.thumb_x} y={pack.thumb_y} />
         </section>
         {pack.status !== "suspended" && (
           <section className="panel">

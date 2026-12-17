@@ -12,16 +12,18 @@ export function CardThumb({
   ratio,
   label,
   blurred,
+  pos,
 }: {
   url?: string | null;
   seed: number;
   ratio: number;
   label?: string | null;
   blurred: boolean;
+  pos?: string;
 }) {
   const art = url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt="" className="cover-img" />
+    <img src={url} alt="" className="cover-img" style={pos ? { objectPosition: pos } : undefined} />
   ) : (
     <SampleArt seed={seed} ratio={ratio} label={blurred ? null : label} />
   );
@@ -40,7 +42,7 @@ export function PackGrid({ packs, signedIn }: { packs: Pack[]; signedIn: boolean
       {packs.map((p) => (
         <Link key={p.id} href={`/p/${p.id}`} className="pack-card">
           <span className="cover">
-            <CardThumb url={p.thumbnailUrl} seed={p.coverSeed} ratio={4 / 3} label={p.itemCount ? `${p.itemCount} items` : null} blurred={!signedIn} />
+            <CardThumb url={p.thumbnailUrl} seed={p.coverSeed} ratio={4 / 3} label={p.itemCount ? `${p.itemCount} items` : null} blurred={!signedIn} pos={p.thumbnailPos} />
           </span>
           <span className="body">
             <h3>{p.title}</h3>

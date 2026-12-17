@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Upload rejected" }, { status: 422 });
   }
 
-  const { error } = await createAdminClient().from(table).update({ thumbnail_key: key, thumbnail_scan: "pending" }).eq("id", id);
+  const { error } = await createAdminClient().from(table).update({ thumbnail_key: key, thumbnail_scan: "pending", thumb_x: 50, thumb_y: 50 }).eq("id", id);
   if (error) return NextResponse.json({ error: "Could not save" }, { status: 500 });
   if (row.thumbnail_key && row.thumbnail_key !== key) await deleteObject(row.thumbnail_key).catch(() => undefined);
   await submitThumbnailForScan(table, id, key);

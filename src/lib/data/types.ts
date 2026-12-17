@@ -60,6 +60,8 @@ export type Pack = {
   coverSeed: number;
   /** Signed URL of the scanned thumbnail, when there is one. */
   thumbnailUrl?: string | null;
+  /** CSS object-position of the thumbnail's focal point. */
+  thumbnailPos?: string;
 };
 
 export type Service = {
@@ -71,6 +73,7 @@ export type Service = {
   /** e.g. "Delivered in 3 days", "15 minutes". */
   detail: string;
   thumbnailUrl?: string | null;
+  thumbnailPos?: string;
   coverSeed?: number;
 };
 

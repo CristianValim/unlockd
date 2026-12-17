@@ -7,6 +7,7 @@ import { CONSENT_TEXTS } from "@/lib/compliance/consent";
 import { formatPrice } from "@/lib/money";
 import { thumbnailUrl } from "@/lib/storage/thumbnails";
 import { hueFor } from "@/lib/data";
+import { focusPos } from "@/lib/thumb-focus";
 import { sample } from "@/lib/data/mock";
 import { BuyBox } from "@/components/product/BuyBox";
 import { Cover } from "@/components/product/Cover";
@@ -21,6 +22,7 @@ type ServiceView = {
   priceCents: number;
   currency: string;
   delivery: string | null;
+  pos?: string;
   status: string;
   thumb: string | null;
   creator: { handle: string; name: string | null; online: boolean };
@@ -44,7 +46,7 @@ async function load(serviceId: string): Promise<ServiceView | null> {
   const { supabase } = await getCurrentUser();
   const { data: s } = await supabase
     .from("services")
-    .select("id, title, description, price_cents, currency, delivery, status, thumbnail_key, thumbnail_scan, creator_id, creators(handle)")
+    .select("id, title, description, price_cents, currency, delivery, status, thumbnail_key, thumbnail_scan, thumb_x, thumb_y, creator_id, creators(handle)")
     .eq("id", serviceId)
     .maybeSingle();
   if (!s) return null;
@@ -55,7 +57,7 @@ async function load(serviceId: string): Promise<ServiceView | null> {
   const handle = (s.creators as unknown as { handle: string } | null)?.handle ?? "creator";
   return {
     id: s.id, title: s.title, description: s.description, priceCents: s.price_cents, currency: s.currency, delivery: s.delivery,
-    status: s.status, thumb, creator: { handle, name: who?.display_name ?? null, online: false }, sample: false,
+    status: s.status, thumb, pos: focusPos(s.thumb_x, s.thumb_y), creator: { handle, name: who?.display_name ?? null, online: false }, sample: false,
   };
 }
 
@@ -70,7 +72,7 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
   return (
     <main className="product">
       <div className="product-media">
-        <Cover url={service.thumb} seed={hueFor(service.id)} blurred={!profile} next={`/s/${service.id}`} caption={service.sample ? "Sample" : undefined} />
+        <Cover url={service.thumb} seed={hueFor(service.id)} blurred={!profile} next={`/s/${service.id}`} caption={service.sample ? "Sample" : undefined} pos={service.pos} />
         <section className="panel how">
           <h2>How it works</h2>
           <ol>

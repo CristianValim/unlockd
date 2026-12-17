@@ -5,6 +5,7 @@ import { isAccessActive } from "@/lib/access/duration";
 import { formatPrice } from "@/lib/money";
 import { thumbnailUrl } from "@/lib/storage/thumbnails";
 import { hueFor } from "@/lib/data";
+import { focusPos } from "@/lib/thumb-focus";
 import { SampleArt } from "@/components/ui/SampleArt";
 import { startConversation } from "@/app/messages/actions";
 import { FeedbackForm } from "./FeedbackForm";
@@ -22,8 +23,8 @@ type Row = {
   created_at: string;
   request_note: string | null;
   delivered_at: string | null;
-  packs: { id: string; title: string; thumbnail_key: string | null; thumbnail_scan: string; creators: { id: string; handle: string } | null } | null;
-  services: { id: string; title: string; thumbnail_key: string | null; thumbnail_scan: string; creators: { id: string; handle: string } | null } | null;
+  packs: { id: string; title: string; thumbnail_key: string | null; thumbnail_scan: string; thumb_x: number; thumb_y: number; creators: { id: string; handle: string } | null } | null;
+  services: { id: string; title: string; thumbnail_key: string | null; thumbnail_scan: string; thumb_x: number; thumb_y: number; creators: { id: string; handle: string } | null } | null;
 };
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Lisbon" });
@@ -41,7 +42,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const { data } = await supabase
     .from("purchases")
     .select(
-      "id, status, amount_cents, currency, access_days, access_expires_at, paid_at, created_at, request_note, delivered_at, packs(id, title, thumbnail_key, thumbnail_scan, creators(id, handle)), services(id, title, thumbnail_key, thumbnail_scan, creators(id, handle))",
+      "id, status, amount_cents, currency, access_days, access_expires_at, paid_at, created_at, request_note, delivered_at, packs(id, title, thumbnail_key, thumbnail_scan, thumb_x, thumb_y, creators(id, handle)), services(id, title, thumbnail_key, thumbnail_scan, thumb_x, thumb_y, creators(id, handle))",
     )
     .eq("buyer_id", user.id)
     .neq("status", "pending")
@@ -114,7 +115,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                   <span className="s-thumb">
                     {thumbs.get(r.id) ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={thumbs.get(r.id)!} alt="" />
+                      <img src={thumbs.get(r.id)!} alt="" style={{ objectPosition: focusPos(s.thumb_x, s.thumb_y) }} />
                     ) : (
                       <SampleArt seed={hueFor(s.id)} ratio={1} label={null} />
                     )}
@@ -187,7 +188,7 @@ function PackTile({ row, thumb }: { row: Row; thumb: string | null }) {
       <span className="cover">
         {thumb ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" className="cover-img" />
+          <img src={thumb} alt="" className="cover-img" style={{ objectPosition: focusPos(p.thumb_x, p.thumb_y) }} />
         ) : (
           <SampleArt seed={hueFor(p.id)} ratio={4 / 3} label={null} />
         )}
