@@ -310,17 +310,16 @@ export async function getNotifications(): Promise<Notification[]> {
   return [...real, ...samples.notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export async function getUnreadCount(): Promise<number> {
+/** Unread notifications (real ones plus sample ones) and unread messages, for the badges. */
+export async function getUnreadCounts(): Promise<{ notifications: number; messages: number; sampleNotifications: number }> {
   const c = await ctx();
-  let real = 0;
+  const sampleNotifications = samples.notifications.filter((n) => n.unread).length;
+  let real = { notifications: 0, messages: 0 };
   if (c?.user) {
-    const { count } = await c.supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .is("read_at", null);
-    real = count ?? 0;
+    const { data } = await c.supabase.rpc("my_unread_counts").maybeSingle<{ notifications: number; messages: number }>();
+    if (data) real = { notifications: Number(data.notifications), messages: Number(data.messages) };
   }
-  return real + samples.notifications.filter((n) => n.unread).length;
+  return { notifications: real.notifications + sampleNotifications, messages: real.messages, sampleNotifications };
 }
 
 export async function markNotificationsRead(): Promise<void> {

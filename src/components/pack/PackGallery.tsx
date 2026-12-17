@@ -2,9 +2,35 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, FileIcon, Play, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileIcon, Lock, Play, X } from "lucide-react";
 import type { ItemWithUrl } from "@/lib/packs";
 import { MediaItem } from "@/components/MediaItem";
+
+/** Locked preview: blurred copies made on the server, with a lock, until the pack is bought. */
+export function LockedGallery({ items, others }: { items: ItemWithUrl[]; others: number }) {
+  if (items.length === 0 && others === 0) return null;
+  return (
+    <ul className="gallery" role="list">
+      {items.map((item) => (
+        <li key={item.id}>
+          <span className="g-tile locked">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.url} alt="" loading="lazy" draggable={false} />
+            <span className="g-lock"><Lock size={15} aria-hidden="true" /></span>
+          </span>
+        </li>
+      ))}
+      {others > 0 && (
+        <li>
+          <span className="g-tile locked g-more">
+            <Lock size={15} aria-hidden="true" />
+            <span>+{others} {others === 1 ? "video or file" : "videos and files"}</span>
+          </span>
+        </li>
+      )}
+    </ul>
+  );
+}
 
 /** Small grid of a pack's photos and videos; a tap opens them full screen. */
 export function PackGallery({ items }: { items: ItemWithUrl[] }) {

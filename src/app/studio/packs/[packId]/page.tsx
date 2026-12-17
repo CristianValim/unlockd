@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { requireCreator } from "@/lib/creator";
 import { formatAccessShort } from "@/lib/access/duration";
 import { formatPrice } from "@/lib/money";
-import { deleteItem, deletePack, setPackStatus, toggleItemPreview } from "../../actions";
+import { deleteItem, deletePack, setPackStatus } from "../../actions";
 import { EditPackForm } from "./EditPackForm";
 import { Uploader } from "./Uploader";
 
@@ -86,7 +86,7 @@ export default async function EditPackPage({
           <h2 id="files-h">Files <span className="muted num" style={{ fontWeight: 500 }}>{items?.length ?? 0}</span></h2>
           {pack.status !== "suspended" && <Uploader packId={pack.id} />}
         </div>
-        <p className="muted" style={{ marginTop: 0 }}>Files marked as preview are shown to everyone on the pack page. Files appear only after the safety scan.</p>
+        <p className="muted" style={{ marginTop: 0 }}>Before someone buys the pack, its page shows a blurred copy of each photo with a lock, and counts the videos and other files. Files appear only after the safety scan.</p>
         {items && items.length > 0 ? (
           <ul className="notif-list">
             {items.map((item) => (
@@ -99,13 +99,6 @@ export default async function EditPackPage({
                 <span className={`status ${item.csam_scan_status === "clean" ? "paid" : item.csam_scan_status === "flagged" ? "refunded" : "pending"}`}>
                   {item.csam_scan_status === "clean" ? "scanned" : item.csam_scan_status}
                 </span>
-                {item.is_preview && <span className="pill lilac">Preview</span>}
-                <form action={toggleItemPreview}>
-                  <input type="hidden" name="pack_id" value={pack.id} />
-                  <input type="hidden" name="item_id" value={item.id} />
-                  <input type="hidden" name="is_preview" value={String(!item.is_preview)} />
-                  <button type="submit" className="ghost small">{item.is_preview ? "Remove preview" : "Make preview"}</button>
-                </form>
                 <form action={deleteItem}>
                   <input type="hidden" name="pack_id" value={pack.id} />
                   <input type="hidden" name="item_id" value={item.id} />

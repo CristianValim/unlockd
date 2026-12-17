@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deleteObject, headObject } from "@/lib/storage/signed-urls";
 import { submitForScan } from "@/lib/compliance/csam";
+import { codecName, isPlayableCodec, mp4VideoCodec } from "@/lib/storage/video-codec";
 
 type Ctx = { params: Promise<{ packId: string; itemId: string }> };
 
@@ -29,6 +30,19 @@ export async function POST(_req: Request, { params }: Ctx) {
     if (head) await deleteObject(item.storage_key).catch(() => undefined);
     await db.from("pack_items").delete().eq("id", item.id);
     return NextResponse.json({ error: "Upload rejected" }, { status: 422 });
+  }
+
+  // Browsers only play some codecs. Old MPEG-4 Part 2 files, for example, show a black picture.
+  if (item.mime_type === "video/mp4" || item.mime_type === "video/quicktime") {
+    const codec = await mp4VideoCodec(item.storage_key, head.size).catch(() => null);
+    if (codec && !isPlayableCodec(codec)) {
+      await deleteObject(item.storage_key).catch(() => undefined);
+      await db.from("pack_items").delete().eq("id", item.id);
+      return NextResponse.json(
+        { error: `This video uses the ${codecName(codec)} codec, which browsers can't play. Export it as MP4 (H.264) and upload it again.` },
+        { status: 422 },
+      );
+    }
   }
 
   await db.from("pack_items").update({ size_bytes: head.size }).eq("id", item.id);

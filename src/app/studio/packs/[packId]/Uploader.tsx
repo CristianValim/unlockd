@@ -12,6 +12,7 @@ export function Uploader({ packId }: { packId: string }) {
   async function upload(files: FileList) {
     setBusy(true);
     let done = 0;
+    const errors: string[] = [];
     for (const file of Array.from(files)) {
       setStatus(`Uploading ${file.name} (${done + 1}/${files.length})…`);
       const res = await fetch(`/api/studio/packs/${packId}/items`, {
@@ -21,7 +22,7 @@ export function Uploader({ packId }: { packId: string }) {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setStatus(`${file.name}: ${body.error ?? "upload failed"}`);
+        errors.push(`${file.name}: ${body.error ?? "upload failed"}`);
         continue;
       }
       const put = await fetch(body.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
@@ -29,13 +30,14 @@ export function Uploader({ packId }: { packId: string }) {
         ? await fetch(`/api/studio/packs/${packId}/items/${body.itemId}/complete`, { method: "POST" })
         : null;
       if (!complete?.ok) {
-        setStatus(`${file.name}: upload failed`);
+        const reason = complete ? ((await complete.json().catch(() => ({}))) as { error?: string }).error : null;
+        errors.push(`${file.name}: ${reason ?? "upload failed"}`);
         continue;
       }
       done++;
     }
     setBusy(false);
-    setStatus(`${done} of ${files.length} file(s) uploaded.`);
+    setStatus([`${done} of ${files.length} file(s) uploaded.`, ...errors].join(" "));
     router.refresh();
   }
 

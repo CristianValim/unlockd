@@ -7,12 +7,12 @@ import { getPackAccess } from "@/lib/access/pack-access";
 import { formatAccessDuration } from "@/lib/access/duration";
 import { CONSENT_TEXTS } from "@/lib/compliance/consent";
 import { formatPrice } from "@/lib/money";
-import { getPreviewItems, type ItemWithUrl } from "@/lib/packs";
+import { getLockedPreview, type ItemWithUrl } from "@/lib/packs";
 import { signedDownloadUrl } from "@/lib/storage/signed-urls";
 import { thumbnailUrl } from "@/lib/storage/thumbnails";
 import { hueFor } from "@/lib/data";
 import { focusPos } from "@/lib/thumb-focus";
-import { PackGallery } from "@/components/pack/PackGallery";
+import { LockedGallery, PackGallery } from "@/components/pack/PackGallery";
 import { SamplePack } from "@/components/pack/SamplePack";
 import { BuyBox } from "@/components/product/BuyBox";
 import { Cover } from "@/components/product/Cover";
@@ -54,7 +54,7 @@ export default async function PackPage({ params }: { params: Promise<{ packId: s
     );
   }
   const [previews, thumb, { data: creatorName }] = await Promise.all([
-    access.granted ? Promise.resolve([] as ItemWithUrl[]) : getPreviewItems(packId).catch(() => [] as ItemWithUrl[]),
+    access.granted ? Promise.resolve({ images: [] as ItemWithUrl[], others: 0 }) : getLockedPreview(packId).catch(() => ({ images: [] as ItemWithUrl[], others: 0 })),
     thumbnailUrl(pack.thumbnail_key, pack.thumbnail_scan),
     supabase.from("public_profiles").select("display_name").eq("id", pack.creator_id).maybeSingle(),
   ]);
@@ -71,10 +71,11 @@ export default async function PackPage({ params }: { params: Promise<{ packId: s
             <PackGallery items={items} />
             {items.length === 0 && <p className="muted">No files are available yet.</p>}
           </section>
-        ) : previews.length > 0 && signedIn ? (
+        ) : previews.images.length + previews.others > 0 ? (
           <section aria-labelledby="prev-h" className="stack">
-            <h2 id="prev-h">Preview</h2>
-            <PackGallery items={previews} />
+            <h2 id="prev-h">In this pack <span className="muted num" style={{ fontWeight: 500 }}>{previews.images.length + previews.others}</span></h2>
+            <LockedGallery items={previews.images} others={previews.others} />
+            <p className="muted small-note" style={{ margin: 0 }}>Blurred until you buy the pack.</p>
           </section>
         ) : null}
       </div>

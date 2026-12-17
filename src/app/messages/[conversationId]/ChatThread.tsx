@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SendHorizontal } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useUnread } from "@/components/shell/Unread";
 
 const fmt = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
@@ -24,6 +25,13 @@ export function ChatThread({
   const [error, setError] = useState<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const supabase = useRef(createClient()).current;
+  const { refresh } = useUnread();
+
+  // Reading the chat clears its unread messages; new messages that arrive while it is open count as read too.
+  const lastIncoming = [...messages].reverse().find((m) => m.sender_id !== userId)?.id;
+  useEffect(() => {
+    void supabase.rpc("mark_conversation_read", { p_conversation: conversationId }).then(() => refresh());
+  }, [supabase, conversationId, lastIncoming, refresh]);
 
   useEffect(() => {
     const channel = supabase

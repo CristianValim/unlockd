@@ -118,23 +118,14 @@ export async function setPackStatus(formData: FormData) {
 export async function deletePack(formData: FormData) {
   const packId = String(formData.get("pack_id"));
   const { supabase } = await requireCreator();
-  const { data: items } = await supabase.from("pack_items").select("storage_key").eq("pack_id", packId);
+  const { data: items } = await supabase.from("pack_items").select("storage_key, blur_key").eq("pack_id", packId);
   // RLS only allows deleting drafts.
   const { error, count } = await supabase.from("packs").delete({ count: "exact" }).eq("id", packId);
-  if (!error && count) await Promise.allSettled((items ?? []).map((i) => deleteObject(i.storage_key)));
+  if (!error && count) {
+    const keys = (items ?? []).flatMap((i) => [i.storage_key, ...(i.blur_key ? [i.blur_key] : [])]);
+    await Promise.allSettled(keys.map((k) => deleteObject(k)));
+  }
   redirect("/studio");
-}
-
-export async function toggleItemPreview(formData: FormData) {
-  const packId = String(formData.get("pack_id"));
-  const itemId = String(formData.get("item_id"));
-  const { supabase } = await requireCreator();
-  await supabase
-    .from("pack_items")
-    .update({ is_preview: formData.get("is_preview") === "true" })
-    .eq("id", itemId)
-    .eq("pack_id", packId);
-  revalidatePath(`/studio/packs/${packId}`);
 }
 
 export async function deleteItem(formData: FormData) {
@@ -146,8 +137,11 @@ export async function deleteItem(formData: FormData) {
     .delete()
     .eq("id", itemId)
     .eq("pack_id", packId)
-    .select("storage_key")
+    .select("storage_key, blur_key")
     .maybeSingle();
-  if (item) await deleteObject(item.storage_key).catch(() => undefined);
+  if (item) {
+    await deleteObject(item.storage_key).catch(() => undefined);
+    if (item.blur_key) await deleteObject(item.blur_key).catch(() => undefined);
+  }
   revalidatePath(`/studio/packs/${packId}`);
 }

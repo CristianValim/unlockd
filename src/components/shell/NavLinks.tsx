@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useUnread } from "./Unread";
 import { Bell, Bookmark, Compass, Home, LibraryBig, MessageCircle, Sparkles, User, Wallet } from "lucide-react";
 
 const ICONS = { home: Home, explore: Compass, messages: MessageCircle, notifications: Bell, saved: Bookmark, library: LibraryBig, studio: Sparkles, earnings: Wallet, account: User };
@@ -16,20 +17,22 @@ function isActive(pathname: string, href: string) {
 
 export function NavLinks({ items, variant }: { items: NavItem[]; variant: "rail" | "tabbar" }) {
   const pathname = usePathname();
+  const unread = useUnread();
   return (
     <>
       {items.map((item) => {
         const Icon = ICONS[item.icon];
         const active = isActive(pathname, item.href);
+        const count = item.icon === "notifications" ? unread.notifications : item.icon === "messages" ? unread.messages : item.count;
         return (
           <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}>
             <Icon size={variant === "rail" ? 20 : 22} strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
             <span>{item.label}</span>
-            {item.count ? (
+            {count ? (
               variant === "rail" ? (
-                <span className="count" aria-label={`${item.count} unread`}>{item.count}</span>
+                <span className="count" aria-label={`${count} unread`}>{count > 99 ? "99+" : count}</span>
               ) : (
-                <span className="dot" aria-label={`${item.count} unread`} />
+                <span className="dot" aria-label={`${count} unread`} />
               )
             ) : null}
           </Link>

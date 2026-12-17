@@ -104,3 +104,24 @@ export async function deleteObject(storageKey: string): Promise<void> {
   }
   await s3().send(new DeleteObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey }));
 }
+
+/** Reads a whole object (for small server-side jobs such as making a blurred preview). */
+export async function getObjectBytes(storageKey: string): Promise<Buffer> {
+  if (useDevStorage()) {
+    const { data, error } = await (await devStorage()).download(storageKey);
+    if (error) throw error;
+    return Buffer.from(await data.arrayBuffer());
+  }
+  const res = await s3().send(new GetObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey }));
+  return Buffer.from(await res.Body!.transformToByteArray());
+}
+
+/** Writes an object from the server. */
+export async function putObject(storageKey: string, body: Buffer, contentType: string): Promise<void> {
+  if (useDevStorage()) {
+    const { error } = await (await devStorage()).upload(storageKey, body, { contentType, upsert: true });
+    if (error) throw error;
+    return;
+  }
+  await s3().send(new PutObjectCommand({ Bucket: requireEnv("STORAGE_BUCKET"), Key: storageKey, Body: body, ContentType: contentType }));
+}

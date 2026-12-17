@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Bell, Search } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
 import { getCurrentUser } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
+import { getUnreadCounts } from "@/lib/data";
+import { BellDot, UnreadProvider } from "./Unread";
 import { Avatar } from "@/components/ui/Avatar";
 import { NavLinks, type NavItem } from "./NavLinks";
 import { Wordmark } from "./Wordmark";
@@ -20,14 +21,14 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const { profile } = await safeUser();
   const signedIn = !!profile;
   const isCreator = !!profile && profile.role !== "buyer";
-  const unread = signedIn ? await getUnreadCount() : 0;
+  const unread = signedIn ? await getUnreadCounts() : { notifications: 0, messages: 0, sampleNotifications: 0 };
 
   const rail: NavItem[] = [
     { href: "/", label: "Home", icon: "home" },
     { href: "/explore", label: "Explore", icon: "explore" },
     ...(signedIn
       ? ([
-          { href: "/notifications", label: "Notifications", icon: "notifications", count: unread },
+          { href: "/notifications", label: "Notifications", icon: "notifications" },
           { href: "/messages", label: "Messages", icon: "messages" },
           { href: "/saved", label: "Saved", icon: "saved" },
           { href: "/library", label: "Library", icon: "library" },
@@ -61,6 +62,11 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <PresenceProvider selfId={isCreator && profile ? profile.id : null}>
+    <UnreadProvider
+      userId={profile?.id ?? null}
+      initial={{ notifications: unread.notifications, messages: unread.messages }}
+      sampleNotifications={unread.sampleNotifications}
+    >
     <div className="shell">
       <aside className="rail">
         <Wordmark />
@@ -98,9 +104,9 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         <div className="actions">
           <Link href="/explore" className="button icon-btn" aria-label="Search"><Search size={20} /></Link>
           {signedIn ? (
-            <Link href="/notifications" className="button icon-btn" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
+            <Link href="/notifications" className="button icon-btn" aria-label="Notifications">
               <Bell size={20} />
-              {unread > 0 && <span className="dot" />}
+              <BellDot />
             </Link>
           ) : (
             <Link href="/signup" className="button small">Join</Link>
@@ -114,6 +120,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         <NavLinks items={tabbar} variant="tabbar" />
       </nav>
     </div>
+    </UnreadProvider>
     </PresenceProvider>
   );
 }
