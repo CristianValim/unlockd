@@ -33,7 +33,7 @@ export function PackGallery({ items }: { items: ItemWithUrl[] }) {
                   <img src={item.url} alt="" loading="lazy" draggable={false} />
                 ) : (
                   <>
-                    <video src={`${item.url}#t=0.1`} muted playsInline preload="metadata" tabIndex={-1} />
+                    <VideoThumb url={item.url} />
                     <span className="g-play" aria-hidden="true"><Play size={16} fill="currentColor" /></span>
                   </>
                 )}
@@ -63,6 +63,30 @@ export function PackGallery({ items }: { items: ItemWithUrl[] }) {
         />
       )}
     </>
+  );
+}
+
+/**
+ * A frame of the video as its tile. Browsers often paint nothing (black) for a video that
+ * has only loaded its metadata, so seek a little way in to make them decode a frame.
+ * If the browser can't decode it at all, a plain tile with the play icon stays.
+ */
+function VideoThumb({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="g-video-fallback" aria-hidden="true" />;
+  return (
+    <video
+      src={url}
+      muted
+      playsInline
+      preload="metadata"
+      tabIndex={-1}
+      onLoadedMetadata={(e) => {
+        const v = e.currentTarget;
+        v.currentTime = Number.isFinite(v.duration) && v.duration > 0 ? Math.min(1, v.duration / 3) : 0.1;
+      }}
+      onError={() => setFailed(true)}
+    />
   );
 }
 
@@ -132,7 +156,7 @@ function Lightbox({
           // eslint-disable-next-line @next/next/no-img-element
           <img key={item.id} src={item.url} alt="" draggable={false} />
         ) : (
-          <video key={item.id} src={item.url} controls autoPlay playsInline controlsList="nodownload" />
+          <LightboxVideo key={item.id} url={item.url} />
         )}
       </div>
       {n > 1 && (
@@ -148,4 +172,16 @@ function Lightbox({
     </div>,
     document.body,
   );
+}
+
+function LightboxVideo({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <p className="lb-error">
+        This video can&apos;t play in your browser. <a href={url} rel="noopener">Open the file</a>
+      </p>
+    );
+  }
+  return <video src={url} controls autoPlay playsInline controlsList="nodownload" onError={() => setFailed(true)} />;
 }

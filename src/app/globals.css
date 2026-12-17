@@ -620,3 +620,6 @@ a.card:hover { border-color: var(--lilac-line); }
   .lb-prev:active, .lb-next:active { transform: scale(0.96); }
 }
 @media (prefers-reduced-motion: reduce) { .lightbox { animation: none; } .g-tile img, .g-tile video { transition: none; } }
+.g-video-fallback { position: absolute; inset: 0; background: linear-gradient(135deg, var(--surface-3), var(--surface-2)); }
+.lb-error { color: var(--text-2); text-align: center; padding: 1rem; }
+.lb-error a { color: var(--lilac); }
