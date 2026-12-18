@@ -890,6 +890,20 @@ main.auth {
 }
 @media (min-width: 901px) { .msgs-main .chat-head > a.icon-btn:first-child { display: none; } }
 
+/* ---------- Page not found ---------- */
+.lost { max-width: 34rem; padding-top: clamp(3rem, 14vh, 8rem); display: grid; gap: 1.5rem; justify-items: start; }
+.lost-mark {
+  width: 3.5rem; height: 3.5rem; border-radius: var(--r-lg); display: grid; place-items: center;
+  background: var(--lilac-wash); border: 1px solid var(--lilac-line); color: var(--lilac);
+}
+.lost-text { display: grid; gap: 0.6rem; }
+.lost h1 { margin: 0; font-size: 1.875rem; letter-spacing: -0.025em; }
+.lost-text p { margin: 0; color: var(--text-2); max-width: 46ch; text-wrap: pretty; }
+.lost .search { width: 100%; }
+.lost-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.lost-note { margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--line); width: 100%; color: var(--text-3); font-size: 0.8125rem; }
+@media (max-width: 900px) { .lost { padding-top: 2rem; } .lost h1 { font-size: 1.625rem; } }
+
 /* Messages you just sent: shown at once, then confirmed, or marked with a way to retry. */
 .bubble .meta { display: block; font-size: 0.6875rem; opacity: 0.75; margin-top: 0.15rem; }
 .bubble[data-state="sending"] { opacity: 0.6; }
