@@ -18,7 +18,7 @@ import { BuyBox } from "@/components/product/BuyBox";
 import { Cover } from "@/components/product/Cover";
 import { CreatorChip } from "@/components/product/CreatorChip";
 
-export const metadata: Metadata = { title: "Pack · Unlockd" };
+export const metadata: Metadata = { title: "Pack · unlockd" };
 
 export default async function PackPage({ params }: { params: Promise<{ packId: string }> }) {
   const { packId } = await params;

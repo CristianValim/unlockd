@@ -6,7 +6,7 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
   return (
     <main className="auth">
       <section className="auth-main">{children}</section>
-      <aside className="auth-side" aria-label="About Unlockd">
+      <aside className="auth-side" aria-label="About unlockd">
         <SampleArt seed={7} ratio={3 / 4} label={null} className="auth-art" />
         <div className="auth-side-copy">
           <p className="auth-side-title">Unlock what you want. Nothing more.</p>

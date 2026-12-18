@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Lock, Package } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
-import { SampleArt } from "@/components/ui/SampleArt";
+import { SampleArt, glowFor } from "@/components/ui/SampleArt";
 import { SaveButton } from "@/components/ui/SaveButton";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { Comments } from "./Comments";
@@ -55,6 +55,21 @@ function Veil({ post, lock, next }: { post: Post; lock: Exclude<Lock, "none">; n
   );
 }
 
+/** The pack a post belongs to: a glass bar laid over the media, or a row of its own on text posts. */
+function PackBar({ post, floating }: { post: Post; floating: boolean }) {
+  const pack = post.pack!;
+  return (
+    <Link href={`/p/${pack.id}`} className={`pack-bar${floating ? " floating" : ""}`}>
+      <Package size={18} aria-hidden="true" />
+      <span className="t">
+        <b>{pack.title}</b>
+        <span>Pack by @{post.author.handle}</span>
+      </span>
+      <span className="price-btn">{formatPrice(pack.priceCents, pack.currency)}</span>
+    </Link>
+  );
+}
+
 export function PostCard({
   post,
   signedIn,
@@ -72,54 +87,53 @@ export function PostCard({
   const lock = lockFor(post, signedIn, mine);
   const path = `/u/${post.author.handle}#${post.id}`;
   const hasMedia = post.media.length > 0;
+  // On an open post the pack rides on the media; a locked post already offers it in the veil.
+  const packOnMedia = !!post.pack && hasMedia && lock === "none";
+  const packRow = !!post.pack && !packOnMedia && lock === "none";
+  const showBody = lock !== "visitor" && !!post.body;
+  const style = hasMedia ? ({ "--glow": glowFor(post.media[0].seed) } as React.CSSProperties) : undefined;
 
   return (
-    <article className="post" id={post.id} aria-label={`Post by ${post.author.name}`}>
+    <article className="post" id={post.id} aria-label={`Post by ${post.author.name}`} style={style}>
       <header className="post-head">
-        <Avatar person={post.author} link />
         <Link href={`/u/${post.author.handle}`} className="who">
-          <b>{post.author.name}</b>
-          <span>@{post.author.handle}</span>
+          <Avatar person={post.author} size={2.25} decorative />
+          <span className="who-text">
+            <b>{post.author.name}</b>
+            <span>
+              @{post.author.handle} · <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
+            </span>
+          </span>
         </Link>
         <div className="end">
           {post.buyersOnly && <span className="pill lilac">Buyers</span>}
           {post.adult && <span className="pill">18+</span>}
-          <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
+          {!mine && <MoreMenu handle={post.author.handle} name={post.author.name} path={path} label="Post options" />}
         </div>
       </header>
 
-      {lock === "none" ? (
-        <>
-          <p className="post-body">{post.body}</p>
-          <Media post={post} />
-        </>
-      ) : lock === "buyers" ? (
-        <>
-          <p className="post-body">{post.body}</p>
-          <div className={`veiled ${hasMedia ? "" : "text-only"}`}>
-            {hasMedia && <div className="under"><Media post={post} /></div>}
+      {hasMedia ? (
+        <div className="post-media">
+          {lock === "none" ? (
+            <Media post={post} />
+          ) : (
+            <div className="veiled">
+              <div className="under" aria-hidden={lock === "visitor" || undefined}><Media post={post} /></div>
+              <Veil post={post} lock={lock} next={path} />
+            </div>
+          )}
+          {packOnMedia && <PackBar post={post} floating />}
+        </div>
+      ) : (
+        lock !== "none" && (
+          <div className="veiled text-only">
             <Veil post={post} lock={lock} next={path} />
           </div>
-        </>
-      ) : (
-        <div className={`veiled ${hasMedia ? "" : "text-only"}`}>
-          <div className="under" aria-hidden="true">
-            {hasMedia ? <Media post={post} /> : null}
-          </div>
-          <Veil post={post} lock={lock} next={path} />
-        </div>
+        )
       )}
 
-      {post.pack && lock !== "visitor" && (
-        <Link href={`/p/${post.pack.id}`} className="pack-link">
-          <Package size={18} />
-          <span className="t">
-            <b>{post.pack.title}</b>
-            <span>Pack by @{post.author.handle}</span>
-          </span>
-          <span className="p">{formatPrice(post.pack.priceCents, post.pack.currency)}</span>
-        </Link>
-      )}
+      {showBody && <p className={`post-body${hasMedia ? " caption" : ""}`}>{post.body}</p>}
+      {packRow && <PackBar post={post} floating={false} />}
 
       <footer className="post-foot">
         {lock !== "visitor" && (
@@ -134,8 +148,6 @@ export function PostCard({
           />
         )}
         {signedIn && <SaveButton postId={post.id} saved={saved} />}
-        <span className="grow" />
-        {!mine && <MoreMenu handle={post.author.handle} name={post.author.name} path={path} label="Post options" />}
       </footer>
     </article>
   );

@@ -11,7 +11,7 @@ import { ChatHeadStatus } from "@/components/chat/ChatHeadStatus";
 import { ContextStrip } from "@/components/chat/ContextStrip";
 import { BackToMessages } from "@/components/chat/BackToMessages";
 
-export const metadata = { title: "Conversation · Unlockd" };
+export const metadata = { title: "Conversation · unlockd" };
 
 export default async function ConversationPage({
   params,

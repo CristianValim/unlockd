@@ -10,7 +10,7 @@ import { deleteItem, deletePack, setPackStatus } from "../../actions";
 import { EditPackForm } from "./EditPackForm";
 import { Uploader } from "./Uploader";
 
-export const metadata = { title: "Edit pack · Unlockd" };
+export const metadata = { title: "Edit pack · unlockd" };
 
 const ERRORS: Record<string, string> = {
   kyc: "Verify your identity in the studio before publishing.",

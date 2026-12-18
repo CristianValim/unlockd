@@ -7,7 +7,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { setReadReceipts, verifyAge } from "./actions";
 import { ProfileForm } from "./AccountForms";
 
-export const metadata = { title: "Account · Unlockd" };
+export const metadata = { title: "Account · unlockd" };
 
 type Params = { age?: string; studio?: string };
 
@@ -56,7 +56,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <section className="acct-group" aria-labelledby="age-h">
         <div className="acct-intro">
           <h2 id="age-h">Age verification</h2>
-          <p>Unlockd is 18+. We check your age once before your first purchase.</p>
+          <p>unlockd is 18+. We check your age once before your first purchase.</p>
         </div>
         <div className="acct-card">
           {ageStatus === "verified" ? (
@@ -103,7 +103,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <section className="acct-group" aria-labelledby="sell-h">
         <div className="acct-intro">
           <h2 id="sell-h">Selling</h2>
-          <p>Anyone can sell on Unlockd. There&apos;s nothing to sign up for.</p>
+          <p>Anyone can sell on unlockd. There&apos;s nothing to sign up for.</p>
         </div>
         <div className="acct-card">
           {isCreator ? (
@@ -111,7 +111,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <div className="acct-status ok">
                 <Store size={20} aria-hidden="true" />
                 <div>
-                  <b>You&apos;re selling on Unlockd</b>
+                  <b>You&apos;re selling on unlockd</b>
                   <span>Your profile shows your packs, services and feedback.</span>
                 </div>
               </div>

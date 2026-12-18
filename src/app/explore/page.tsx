@@ -7,7 +7,7 @@ import { SampleArt } from "@/components/ui/SampleArt";
 import { lockFor } from "@/components/feed/PostCard";
 import { exploreCategories, getViewer, isFollowing, searchExplore } from "@/lib/data";
 
-export const metadata = { title: "Explore · Unlockd" };
+export const metadata = { title: "Explore · unlockd" };
 
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ q?: string; c?: string }> }) {
   const { q = "", c } = await searchParams;

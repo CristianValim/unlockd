@@ -6,7 +6,7 @@ import { getNotifications, type Notification } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
 import { MarkRead } from "./MarkRead";
 
-export const metadata = { title: "Notifications · Unlockd" };
+export const metadata = { title: "Notifications · unlockd" };
 
 const KIND_ICON = {
   message: MessageCircle,

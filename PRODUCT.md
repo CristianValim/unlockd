@@ -48,7 +48,7 @@ An adults-only creator marketplace where buyers pay once for content packs or cu
 
 ## Brand Commitments
 
-- Name: **Unlockd**. App icon at `public/icon.svg`, manifest at `public/manifest.webmanifest`.
+- Name: **unlockd**, always written in lowercase, including at the start of a sentence and in page titles. App icon at `public/icon.svg`, manifest at `public/manifest.webmanifest`.
 - UI language: English now; Portuguese (pt-PT) localisation is planned. Write copy that can be translated (no idioms or wordplay that only works in English) and leave room for longer pt-PT strings.
 
 ## Evidence on Hand

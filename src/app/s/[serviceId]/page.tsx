@@ -14,7 +14,7 @@ import { Cover } from "@/components/product/Cover";
 import { CreatorChip } from "@/components/product/CreatorChip";
 import { StartChatButton } from "@/components/chat/StartChatButton";
 
-export const metadata: Metadata = { title: "Service · Unlockd" };
+export const metadata: Metadata = { title: "Service · unlockd" };
 
 type ServiceView = {
   id: string;

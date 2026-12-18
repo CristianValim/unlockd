@@ -12,7 +12,7 @@ import { verifyIdentity } from "./actions";
 import { markDelivered } from "./services/actions";
 import { CreatorProfileForm } from "./StudioForms";
 
-export const metadata = { title: "Studio · Unlockd" };
+export const metadata = { title: "Studio · unlockd" };
 
 type Order = {
   id: string;

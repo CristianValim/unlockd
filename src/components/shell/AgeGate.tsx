@@ -8,7 +8,7 @@ export function AgeGate() {
         <span className="mark" aria-hidden="true">18+</span>
         <h2 id="gate-title">This site is for adults only</h2>
         <p id="gate-desc">
-          Unlockd shows sexually explicit content made by verified adult creators. Confirm you are at least 18 years old, and of
+          unlockd shows sexually explicit content made by verified adult creators. Confirm you are at least 18 years old, and of
           legal age where you live, to continue.
         </p>
         <div className="btns">

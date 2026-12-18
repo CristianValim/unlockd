@@ -9,7 +9,7 @@ import { getProfile, getSampleChat } from "@/lib/data";
 import { formatPrice } from "@/lib/money";
 import { PreviewChat } from "./PreviewChat";
 
-export const metadata = { title: "Chat · Unlockd" };
+export const metadata = { title: "Chat · unlockd" };
 
 export default async function PreviewChatPage({
   params,

@@ -10,7 +10,7 @@ import { SampleArt } from "@/components/ui/SampleArt";
 import { StartChatButton } from "@/components/chat/StartChatButton";
 import { FeedbackForm } from "./FeedbackForm";
 
-export const metadata = { title: "Library · Unlockd" };
+export const metadata = { title: "Library · unlockd" };
 
 type Row = {
   id: string;

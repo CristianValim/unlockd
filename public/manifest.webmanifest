@@ -1,6 +1,6 @@
 {
-  "name": "Unlockd",
-  "short_name": "Unlockd",
+  "name": "unlockd",
+  "short_name": "unlockd",
   "description": "Adults-only creator packs. Pay once per pack.",
   "start_url": "/",
   "display": "standalone",

@@ -48,8 +48,8 @@ export function PackGrid({ packs, signedIn }: { packs: Pack[]; signedIn: boolean
             <h3>{p.title}</h3>
             {p.description && <p>{p.description}</p>}
             <span className="row2">
-              <span className="price">{formatPrice(p.priceCents, p.currency)}</span>
               <span className="dur">{formatAccessShort(p.accessDays)}</span>
+              <span className="price-btn">{formatPrice(p.priceCents, p.currency)}</span>
             </span>
           </span>
         </Link>

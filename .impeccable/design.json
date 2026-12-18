@@ -1,38 +1,40 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T00:00:00Z",
-  "title": "Design System: Unlockd",
+  "generatedAt": "2026-12-18T12:00:00Z",
+  "title": "Design System: unlockd",
   "extensions": {
     "colorMeta": {
-      "velvet-plum": { "role": "neutral", "displayName": "Velvet Plum", "canonical": "#17121f", "tonalRamp": ["#0c0911", "#120e19", "#17121f", "#1f1929", "#2a2236", "#352b43", "#4b3e5c", "#958aa6"] },
-      "surface": { "role": "neutral", "displayName": "Surface", "canonical": "#1f1929", "tonalRamp": ["#120e19", "#17121f", "#1f1929", "#2a2236", "#352b43", "#4b3e5c", "#5c4d6e", "#bdb3cb"] },
-      "text": { "role": "neutral", "displayName": "Mist", "canonical": "#f3eef8", "tonalRamp": ["#352b43", "#4b3e5c", "#6f6382", "#958aa6", "#bdb3cb", "#d9d1e3", "#f3eef8", "#fbf9fd"] },
-      "soft-lilac": { "role": "primary", "displayName": "Soft Lilac", "canonical": "#c4a1ff", "tonalRamp": ["#1d1030", "#3a2563", "#5a3d96", "#7d5cc6", "#a07ff0", "#c4a1ff", "#d4b9ff", "#ece0ff"] },
-      "live-mint": { "role": "secondary", "displayName": "Live Mint", "canonical": "#7ee2b0", "tonalRamp": ["#0d2a1d", "#16472f", "#226a47", "#369063", "#58bb8a", "#7ee2b0", "#a8ecc9", "#d9f7e7"] },
-      "danger": { "role": "status", "displayName": "Soft Coral", "canonical": "#ff98a4", "tonalRamp": ["#3a0f16", "#5e1a25", "#8a2a39", "#b8414f", "#e26a78", "#ff98a4", "#ffbcc4", "#ffe3e6"] },
-      "warn": { "role": "status", "displayName": "Honey", "canonical": "#ffd27a", "tonalRamp": ["#3a2a08", "#5e4410", "#87631b", "#b0852b", "#dbab48", "#ffd27a", "#ffe2a8", "#fff3d9"] }
+      "soft-lilac": { "role": "primary", "displayName": "Soft Lilac", "canonical": "#c4a1ff", "tonalRamp": ["oklch(25% 0.06 300)", "oklch(35% 0.09 300)", "oklch(45% 0.12 300)", "oklch(55% 0.14 300)", "oklch(65% 0.14 300)", "oklch(75% 0.13 300)", "oklch(85% 0.08 300)", "oklch(95% 0.03 300)"] },
+      "live-mint": { "role": "secondary", "displayName": "Live Mint", "canonical": "#7ee2b0", "tonalRamp": ["oklch(25% 0.05 160)", "oklch(35% 0.08 160)", "oklch(48% 0.1 160)", "oklch(60% 0.12 160)", "oklch(72% 0.13 160)", "oklch(83% 0.12 160)", "oklch(90% 0.07 160)", "oklch(96% 0.03 160)"] },
+      "night-plum": { "role": "neutral", "displayName": "Night Plum", "canonical": "#0c0a0f", "tonalRamp": ["#0c0a0f", "#16121b", "#1f1a26", "#2a2332", "#3a3145", "#5c4d6e", "#91889e", "#bdb4c8"] },
+      "material": { "role": "neutral", "displayName": "Glass Material", "canonical": "rgba(30, 24, 38, 0.58)" },
+      "text": { "role": "neutral", "displayName": "Moon White", "canonical": "#f6f2fa" },
+      "danger": { "role": "status", "displayName": "Soft Coral", "canonical": "#ff98a4" },
+      "warn": { "role": "status", "displayName": "Age Amber", "canonical": "#ffd27a" }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Auth page headlines only." },
-      "headline": { "displayName": "Headline", "purpose": "Page titles (h1)." },
-      "title": { "displayName": "Title", "purpose": "Section headings (h2)." },
-      "body": { "displayName": "Body", "purpose": "Running text; bios cap at 60ch." },
-      "label": { "displayName": "Label", "purpose": "Field labels, tabs, chips, metadata." },
-      "price": { "displayName": "Price", "purpose": "Every money figure, tabular numerals." }
+      "display": { "displayName": "Display", "purpose": "The creator's name in the profile hero only." },
+      "headline": { "displayName": "Headline", "purpose": "Page titles." },
+      "title": { "displayName": "Title", "purpose": "Section, card and pack titles." },
+      "body": { "displayName": "Body", "purpose": "Posts, bios, messages." },
+      "label": { "displayName": "Label", "purpose": "Buttons, segmented items, metadata, pills." },
+      "price": { "displayName": "Price", "purpose": "Price buttons; tabular numerals." }
     },
     "shadows": [
-      { "name": "float", "value": "0 10px 30px -12px rgba(5, 2, 10, 0.7), 0 2px 6px rgba(5, 2, 10, 0.35)", "purpose": "Menus, popovers, chat windows, the age gate, toasts." },
-      { "name": "ring", "value": "0 0 0 2px var(--bg)", "purpose": "Cuts presence and unread dots out of what they overlap." }
+      { "name": "hairline", "value": "inset 0 0 0 0.5px rgba(255,255,255,0.11), inset 0 1px 0 rgba(255,255,255,0.05)", "purpose": "Edge of every glass surface and panel." },
+      { "name": "float", "value": "0 10px 30px -12px rgba(5,2,10,0.7), 0 2px 6px rgba(5,2,10,0.35)", "purpose": "Menus, popovers, the guest invite." },
+      { "name": "media-drop", "value": "0 32px 64px -32px rgba(5,2,10,0.95)", "purpose": "Under post media and pack covers." },
+      { "name": "ambient-glow", "value": "background: var(--glow); filter: blur(80px); opacity: 0.34 (0.5 on hover/focus)", "purpose": "The media's own colour cast onto the page behind it." }
     ],
     "motion": [
-      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All state transitions; 160ms for colour, 120ms for press, 200ms for lift." },
-      { "name": "pop", "value": "160ms opacity + translateY(-4px) scale(0.98)", "purpose": "Menus, popovers and toasts appearing." }
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Shared easing for every state change." },
+      { "name": "state", "value": "160ms", "purpose": "Hover and selection colour changes." },
+      { "name": "lift", "value": "300ms", "purpose": "Cover lift and story-ring scale." },
+      { "name": "glow", "value": "500ms", "purpose": "Ambient glow brightening on hover." }
     ],
     "breakpoints": [
-      { "name": "narrow", "value": "480px" },
-      { "name": "phone", "value": "600px" },
-      { "name": "tablet", "value": "900px" },
-      { "name": "feed-aside", "value": "1180px" }
+      { "name": "phone-profile", "value": "700px" },
+      { "name": "compact", "value": "900px" }
     ]
   },
   "components": [
@@ -40,107 +42,93 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one lilac action on a surface: buy, publish, send, follow.",
-      "html": "<button class=\"ds-btn-primary\">Unlock pack</button>",
-      "css": ".ds-btn-primary { font-family: Onest, system-ui, sans-serif; font-weight: 650; font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.5rem; padding: 0 1.05rem; border-radius: 999px; border: 1px solid transparent; background: #c4a1ff; color: #1d1030; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1), transform 120ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-primary:hover { background: #d4b9ff; } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; }"
+      "description": "The main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Create free account</button>",
+      "css": ".ds-btn-primary { font: 600 0.875rem/1 Onest, system-ui, sans-serif; min-height: 2.5rem; padding: 0 1.05rem; border: 0; border-radius: 999px; background: #c4a1ff; color: #1d1030; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1), transform 120ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-primary:hover { background: #d4b9ff; } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Second action beside a primary: message, edit, cancel.",
+      "description": "Second actions beside a primary.",
       "html": "<button class=\"ds-btn-secondary\">Message</button>",
-      "css": ".ds-btn-secondary { font-family: Onest, system-ui, sans-serif; font-weight: 650; font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: 0 1.05rem; border-radius: 999px; border: 1px solid #4b3e5c; background: #2a2236; color: #f3eef8; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1), transform 120ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-secondary:hover { background: #352b43; } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; }"
+      "css": ".ds-btn-secondary { font: 600 0.875rem/1 Onest, system-ui, sans-serif; min-height: 2.5rem; padding: 0 1.05rem; border: 1px solid rgba(236,226,255,0.16); border-radius: 999px; background: #1f1a26; color: #f6f2fa; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-secondary:hover { background: #2a2332; } .ds-btn-secondary:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; }"
     },
     {
-      "name": "Ghost Button",
-      "kind": "button",
-      "refersTo": "button-ghost",
-      "description": "Low-emphasis action in toolbars and post footers.",
-      "html": "<button class=\"ds-btn-ghost\">Save</button>",
-      "css": ".ds-btn-ghost { font-family: Onest, system-ui, sans-serif; font-weight: 650; font-size: 0.9rem; min-height: 2.5rem; padding: 0 1.05rem; border-radius: 999px; border: 1px solid transparent; background: transparent; color: #bdb3cb; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1), color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-ghost:hover { background: #2a2236; color: #f3eef8; } .ds-btn-ghost:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; }"
+      "name": "Pack Bar",
+      "kind": "custom",
+      "refersTo": "pack-bar",
+      "description": "Glass bar over a post's media naming its pack, with the price button.",
+      "html": "<div class=\"ds-media\"><a class=\"ds-pack-bar\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"4\" y=\"10\" width=\"16\" height=\"11\" rx=\"2\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg><span class=\"ds-t\"><b>Golden hour, Lisbon</b><span>24 photos</span></span><span class=\"ds-price\">€14.99</span></a></div>",
+      "css": ".ds-media { position: relative; height: 15rem; border-radius: 18px; background: linear-gradient(135deg, #6b3f8f, #e8a0b8); overflow: hidden; } .ds-pack-bar { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 0.9rem; border-radius: 16px; text-decoration: none; color: #f6f2fa; font-family: Onest, system-ui, sans-serif; background: rgba(16,12,22,0.5); backdrop-filter: saturate(1.7) blur(22px); -webkit-backdrop-filter: saturate(1.7) blur(22px); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.11), inset 0 1px 0 rgba(255,255,255,0.05); } .ds-pack-bar svg { color: #c4a1ff; flex: none; } .ds-t { flex: 1; display: grid; line-height: 1.3; } .ds-t b { font-size: 0.875rem; font-weight: 650; } .ds-t span { font-size: 0.75rem; color: #bdb4c8; } .ds-price { display: inline-flex; align-items: center; min-height: 2.125rem; padding: 0 1rem; border-radius: 999px; background: #c4a1ff; color: #1d1030; font-weight: 750; font-size: 0.8125rem; font-variant-numeric: tabular-nums; transition: background 160ms; } .ds-pack-bar:hover .ds-price { background: #d4b9ff; } .ds-pack-bar:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "Feed tabs and profile sections.",
+      "html": "<nav class=\"ds-seg\"><a href=\"#\" aria-current=\"page\">Posts</a><a href=\"#\">Packs</a><a href=\"#\">Services</a></nav>",
+      "css": ".ds-seg { display: flex; width: fit-content; gap: 2px; padding: 3px; border-radius: 999px; font-family: Onest, system-ui, sans-serif; background: rgba(30,24,38,0.58); backdrop-filter: saturate(1.7) blur(22px); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.11), inset 0 1px 0 rgba(255,255,255,0.05); } .ds-seg a { padding: 0.45rem 1.15rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: #bdb4c8; text-decoration: none; transition: background 160ms, color 160ms; } .ds-seg a:hover { color: #f6f2fa; } .ds-seg a[aria-current=\"page\"] { background: rgba(255,255,255,0.11); color: #f6f2fa; box-shadow: 0 1px 3px rgba(5,2,10,0.5), inset 0 0.5px 0 rgba(255,255,255,0.16); } .ds-seg a:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Pack Card",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "App Store-style pack: cover, title, description, price button.",
+      "html": "<a class=\"ds-pack\" href=\"#\"><span class=\"ds-cover\"></span><b>After the gym</b><p>Twelve photos, one afternoon.</p><span class=\"ds-row\"><span>12 photos</span><span class=\"ds-price\">€11.99</span></span></a>",
+      "css": ".ds-pack { display: grid; gap: 0.5rem; width: 16rem; text-decoration: none; color: #f6f2fa; font-family: Onest, system-ui, sans-serif; } .ds-cover { aspect-ratio: 4/3; border-radius: 18px; background: linear-gradient(135deg, #3b2a6b, #b07fd0); outline: 0.5px solid rgba(255,255,255,0.08); outline-offset: -0.5px; box-shadow: 0 22px 44px -26px rgba(5,2,10,0.95); transition: transform 300ms cubic-bezier(0.16,1,0.3,1); } .ds-pack:hover .ds-cover { transform: translateY(-3px); } .ds-pack b { font-weight: 650; } .ds-pack p { margin: 0; font-size: 0.8125rem; color: #bdb4c8; } .ds-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #91889e; } .ds-price { display: inline-flex; align-items: center; min-height: 2.125rem; padding: 0 1rem; border-radius: 999px; background: #c4a1ff; color: #1d1030; font-weight: 750; font-size: 0.8125rem; font-variant-numeric: tabular-nums; } .ds-pack:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 4px; border-radius: 18px; }"
+    },
+    {
+      "name": "Story Ring",
+      "kind": "custom",
+      "refersTo": "chip",
+      "description": "A creator online now, in the row above the feed.",
+      "html": "<a class=\"ds-story\" href=\"#\"><span class=\"ds-ring\"><span class=\"ds-av\">LV</span></span><span>luna_vale</span></a>",
+      "css": ".ds-story { display: grid; justify-items: center; gap: 0.4rem; width: 4.75rem; font: 0.75rem Onest, system-ui, sans-serif; color: #bdb4c8; text-decoration: none; } .ds-ring { padding: 5px; border-radius: 50%; background: conic-gradient(from 200deg, #7ee2b0, #c4a1ff, #ebdcff, #7ee2b0); transition: transform 300ms cubic-bezier(0.16,1,0.3,1); } .ds-av { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: oklch(0.42 0.12 330); color: oklch(0.95 0.04 330); font-weight: 700; box-shadow: 0 0 0 2.5px #0c0a0f; } .ds-story:hover .ds-ring { transform: scale(1.04); } .ds-story:hover { color: #f6f2fa; } .ds-story:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; border-radius: 8px; }"
     },
     {
       "name": "Text Input",
       "kind": "input",
       "refersTo": "input",
-      "description": "Default field; border turns lilac on focus.",
-      "html": "<input class=\"ds-input\" placeholder=\"Pack title\" />",
-      "css": ".ds-input { font-family: Onest, system-ui, sans-serif; font-size: 0.9375rem; color: #f3eef8; background: #1f1929; border: 1px solid #4b3e5c; border-radius: 12px; padding: 0.65rem 0.8rem; caret-color: #c4a1ff; transition: border-color 160ms cubic-bezier(0.16,1,0.3,1), background 160ms cubic-bezier(0.16,1,0.3,1); } .ds-input::placeholder { color: #958aa6; } .ds-input:hover { border-color: #5c4d6e; } .ds-input:focus { outline: none; border-color: #c4a1ff; background: #2a2236; }"
-    },
-    {
-      "name": "Chip",
-      "kind": "chip",
-      "refersTo": "chip",
-      "description": "Category filter; selected state in lilac wash.",
-      "html": "<div class=\"ds-chips\"><a class=\"ds-chip\" href=\"#\">All</a><a class=\"ds-chip\" aria-current=\"true\" href=\"#\">Cosplay</a></div>",
-      "css": ".ds-chips { display: flex; gap: 0.4rem; } .ds-chip { font-family: Onest, system-ui, sans-serif; display: inline-flex; align-items: center; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; background: #1f1929; border: 1px solid #342b40; color: #bdb3cb; text-decoration: none; } .ds-chip:hover { border-color: #4b3e5c; color: #f3eef8; } .ds-chip[aria-current=\"true\"] { background: rgba(196,161,255,0.12); border-color: rgba(196,161,255,0.38); color: #f3eef8; } .ds-chip:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; }"
-    },
-    {
-      "name": "Rail Navigation",
-      "kind": "nav",
-      "refersTo": "nav-item-active",
-      "description": "Side rail items; active item in lilac wash with a lilac icon.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>Home</a><a href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-4.3-4.3\"/></svg>Explore</a><a href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg>Messages<span class=\"ds-count\">3</span></a></nav>",
-      "css": ".ds-nav { display: grid; gap: 0.125rem; width: 14rem; padding: 0.5rem; background: #120e19; font-family: Onest, system-ui, sans-serif; } .ds-nav a { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0.75rem; border-radius: 12px; color: #bdb3cb; text-decoration: none; font-weight: 550; transition: background 160ms cubic-bezier(0.16,1,0.3,1), color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-nav a:hover { background: #1f1929; color: #f3eef8; } .ds-nav a[aria-current=\"page\"] { background: rgba(196,161,255,0.12); color: #f3eef8; } .ds-nav a[aria-current=\"page\"] svg { color: #c4a1ff; } .ds-nav a:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; } .ds-count { margin-left: auto; min-width: 1.25rem; height: 1.25rem; padding: 0 0.35rem; border-radius: 999px; background: #c4a1ff; color: #1d1030; font-size: 0.75rem; font-weight: 700; display: grid; place-items: center; }"
-    },
-    {
-      "name": "Pack Card",
-      "kind": "card",
-      "refersTo": "card",
-      "description": "Pack in a grid: cover, title, two-line description, price and access duration.",
-      "html": "<a class=\"ds-pack\" href=\"#\"><div class=\"ds-pack-cover\"></div><div class=\"ds-pack-body\"><h3>Autumn set</h3><p>24 photos and 2 short clips from the October shoot.</p><div class=\"ds-pack-row\"><span class=\"ds-price\">€12</span><span class=\"ds-dur\">30 days access</span></div></div></a>",
-      "css": ".ds-pack { display: grid; width: 16rem; background: #1f1929; border: 1px solid #342b40; border-radius: 18px; overflow: hidden; text-decoration: none; color: #f3eef8; font-family: Onest, system-ui, sans-serif; transition: border-color 160ms cubic-bezier(0.16,1,0.3,1), transform 200ms cubic-bezier(0.16,1,0.3,1); } .ds-pack:hover { border-color: rgba(196,161,255,0.38); transform: translateY(-2px); } .ds-pack:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 2px; } .ds-pack-cover { aspect-ratio: 4/3; background: linear-gradient(135deg, #352b43, #2a2236); } .ds-pack-body { padding: 0.85rem 1rem 1rem; display: grid; gap: 0.3rem; } .ds-pack h3 { margin: 0; font-size: 1rem; font-weight: 650; } .ds-pack p { margin: 0; color: #bdb3cb; font-size: 0.8125rem; } .ds-pack-row { display: flex; justify-content: space-between; align-items: baseline; padding-top: 0.35rem; } .ds-price { font-size: 1.0625rem; font-weight: 750; font-variant-numeric: tabular-nums; } .ds-dur { color: #958aa6; font-size: 0.75rem; }"
-    },
-    {
-      "name": "The Veil",
-      "kind": "custom",
-      "refersTo": "card",
-      "description": "Locked media frosted in place, with the reason and the way in.",
-      "html": "<div class=\"ds-veiled\"><div class=\"ds-under\"></div><div class=\"ds-veil\"><span class=\"ds-lock\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/></svg></span><p>Included in Autumn set</p><small>€12 · 30 days access</small></div></div>",
-      "css": ".ds-veiled { position: relative; width: 20rem; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; isolation: isolate; font-family: Onest, system-ui, sans-serif; } .ds-under { position: absolute; inset: 0; background: radial-gradient(circle at 30% 40%, #7d5cc6, transparent 60%), radial-gradient(circle at 70% 70%, #b8414f, transparent 55%), #2a2236; filter: blur(26px) saturate(1.2); transform: scale(1.15); } .ds-veil { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 0.6rem; padding: 1rem; text-align: center; color: #f3eef8; background: repeating-linear-gradient(135deg, rgba(196,161,255,0.05) 0 1px, transparent 1px 9px), rgba(23,18,31,0.38); } .ds-lock { width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; background: rgba(18,14,25,0.75); border: 1px solid rgba(196,161,255,0.38); color: #c4a1ff; } .ds-veil p { margin: 0; font-weight: 600; text-shadow: 0 1px 12px rgba(0,0,0,0.6); } .ds-veil small { color: #bdb3cb; }"
-    },
-    {
-      "name": "Chat Bubbles",
-      "kind": "custom",
-      "refersTo": "bubble-mine",
-      "description": "Theirs on Surface 2, yours in lilac with a tucked corner toward the speaker.",
-      "html": "<div class=\"ds-chat\"><div class=\"ds-bubble\">Hi! Loved the new set.</div><div class=\"ds-bubble ds-mine\">Thank you, more next week</div></div>",
-      "css": ".ds-chat { display: grid; gap: 0.4rem; width: 20rem; font-family: Onest, system-ui, sans-serif; font-size: 0.9375rem; } .ds-bubble { max-width: 75%; padding: 0.55rem 0.85rem; border-radius: 18px 18px 18px 6px; background: #2a2236; color: #f3eef8; justify-self: start; } .ds-mine { justify-self: end; background: #c4a1ff; color: #1d1030; border-radius: 18px 18px 6px 18px; }"
+      "description": "Single-line field.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search creators\">",
+      "css": ".ds-input { font: 0.9375rem Onest, system-ui, sans-serif; padding: 0.65rem 0.8rem; border-radius: 12px; border: 1px solid rgba(236,226,255,0.08); background: #16121b; color: #f6f2fa; caret-color: #c4a1ff; } .ds-input::placeholder { color: #91889e; } .ds-input:focus { outline: none; border-color: #c4a1ff; background: #1f1a26; }"
     }
   ],
   "narrative": {
-    "northStar": "The Velvet Room",
-    "overview": "Unlockd is a private room after dark. The ground is a deep, warm plum rather than black. Surfaces are a few close steps lighter, and the only colour that speaks is one soft lilac, used for action, selection and anything that belongs to you. Locked content never sits behind a blank wall. It stays in place, frosted, with the reason it is locked and the way in written on top. The room is intimate without being seedy, and organised without feeling corporate.\n\nInteraction is quiet and precise. Buttons are soft pills, corners are generously rounded, and state changes are small and exact: a tonal step on hover, a 2% press, a lilac border when something is chosen. Nothing bounces, glows or shouts. The density is that of a social app (feed column, side rail, compact lists), so hierarchy comes from weight, tone and spacing, not size jumps.\n\nThis is a dark-only system today. Rejected outright: neon, hot pink, red-light glow and the nightclub clichés of adult sites, and also the cold blue-grey of a SaaS dashboard.",
+    "northStar": "The Afterglow",
+    "overview": "unlockd is a dark room where the creators' work is the only light source. The ground is a near-black plum; colour enters the page from the artwork itself, which casts a soft glow of its own hue onto the dark around it, and from the creator's own colour behind their profile. Everything the visitor operates (navigation, the pack a post belongs to, tabs, the lock on locked content) is a thin pane of glass laid over that content, taking its colour from what is behind it.\n\nThe finish reference is Apple's App Store and Music, with Instagram's feed grammar: one centred column, media first, avatar rings for who is online now, a segmented control for sections, App Store-style pack covers with a price button. The craft is in restraint: one accent (lilac), hairlines instead of borders, a few deep soft shadows, and motion that only answers the pointer.\n\nIt rejects the generic adult-site look (neon, hot pink, red-light styling), the corporate-dashboard look (boxed cards, cold blue-grey neutrals), flat solid colour with no depth, and effects for their own sake.",
     "keyCharacteristics": [
-      "Warm plum ground with three tonal surface steps; no pure black, no pure white.",
-      "One accent (Soft Lilac) for action, selection, ownership and focus.",
-      "Live Mint is reserved for presence: who is online right now.",
-      "Locked content is frosted in place (the veil), never removed.",
-      "Pill-shaped controls, 12–18px containers, 1px hairline borders.",
-      "Onest throughout; tabular numerals for every price and count."
+      "Near-black plum ground with a faint fixed lilac light at the top.",
+      "Content-coloured ambient glow behind media and behind the profile hero.",
+      "Translucent glass chrome with 0.5px light hairlines; no bordered cards in the feed.",
+      "Lilac is the only accent; mint means \"online now\" and success, nothing else.",
+      "Onest throughout; hierarchy by weight and tone before size."
     ],
     "rules": [
-      { "name": "The One Voice Rule", "body": "Soft Lilac is the only accent. If a second colour wants attention, it must be a status (mint, warn, danger) with a factual meaning, not decoration.", "section": "colors" },
-      { "name": "The Mint Means Now Rule", "body": "Live Mint marks presence and completed success only. Never use it for buttons, links or branding.", "section": "colors" },
-      { "name": "The Ink On Lilac Rule", "body": "Anything filled with lilac carries lilac-ink text so contrast holds at small sizes.", "section": "colors" },
-      { "name": "The Tabular Money Rule", "body": "Every price, count and balance uses font-variant-numeric: tabular-nums and weight 700–750.", "section": "typography" },
-      { "name": "The Weight Before Size Rule", "body": "Step hierarchy by weight and tone first; the page tops out at 1.875rem. Don't add bigger display sizes inside the app.", "section": "typography" },
-      { "name": "The Plum Shadow Rule", "body": "Shadows are tinted with the plum ink (rgba(5, 2, 10, …)), never neutral grey or black, and never coloured glows.", "section": "elevation" }
+      { "name": "The One Voice Rule", "body": "Soft Lilac is the only accent. A second brand colour never appears in the interface; other colour comes from content.", "section": "colors" },
+      { "name": "The Mint Means Now Rule", "body": "Live Mint marks presence and completed success only.", "section": "colors" },
+      { "name": "The Ink On Lilac Rule", "body": "Anything filled with lilac carries Lilac Ink text so contrast holds at small sizes.", "section": "colors" },
+      { "name": "The Borrowed Colour Rule", "body": "Hue beyond lilac and mint comes from the content: the media's own palette for its glow, the creator's hue for their hero light. Never invent decorative colour.", "section": "colors" },
+      { "name": "The Tabular Money Rule", "body": "Every price, count and balance uses tabular numerals at weight 700–750.", "section": "typography" },
+      { "name": "The Weight Before Size Rule", "body": "Step hierarchy by weight and tone first; the profile name is the one display size.", "section": "typography" },
+      { "name": "The Plum Shadow Rule", "body": "Shadows are tinted with plum ink (rgba(5, 2, 10, …)), never neutral grey or black.", "section": "elevation" },
+      { "name": "The Glow Comes From Content Rule", "body": "The only coloured glows are the media's own colour and the creator's hue in the profile hero. No glow on buttons, text or chrome.", "section": "elevation" },
+      { "name": "The Glass Over Content Rule", "body": "Glass is for chrome that sits over or beside content. Content itself is never glass.", "section": "elevation" }
     ],
     "dos": [
-      "Do keep Soft Lilac as the only accent and put lilac-ink text on every lilac fill.",
+      "Do let the content light the page: set the post's glow from its media palette and the profile light from the creator's hue.",
+      "Do use the glass material (Material fill, saturate(1.7) blur(22px), hairline) for chrome over content.",
+      "Do keep Soft Lilac as the only accent and put Lilac Ink on every lilac fill.",
       "Do show locked content through the Veil, with the reason and the way in, rather than hiding it.",
-      "Do use tabular numerals at 700–750 weight for every price, count and balance.",
-      "Do build structure from plum surface steps and 1px hairlines first, adding soft plum-tinted lift only where it clarifies.",
-      "Do keep feedback quiet: tonal hover steps, a 0.98 press, a 2px lilac focus ring, 160ms on the shared ease, and respect reduced motion."
+      "Do separate feed posts with space and a hairline, and keep media large with an 18px radius (square and edge to edge on phones)."
     ],
     "donts": [
-      "Don't use neon, hot pink, red-light glow or nightclub styling; it reads as sleazy, not private.",
-      "Don't drift into cold blue-grey SaaS-dashboard neutrals; the neutrals stay warm plum.",
+      "Don't use neon, hot pink, red-light glow or nightclub styling.",
+      "Don't box feed posts in bordered cards or drift into cold blue-grey dashboard neutrals.",
+      "Don't add coloured glows that don't come from content, or grey/black shadows.",
       "Don't use Live Mint for anything but presence and success.",
-      "Don't use coloured glows or grey/black shadows; shadows are plum-tinted.",
-      "Don't introduce a second display typeface or sizes above 1.875rem inside the app."
+      "Don't introduce a second typeface or text larger than the profile name's 2.25rem."
     ]
   }
 }

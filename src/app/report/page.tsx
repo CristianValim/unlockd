@@ -1,6 +1,6 @@
 import { ReportForm } from "./ReportForm";
 
-export const metadata = { title: "Report content · Unlockd" };
+export const metadata = { title: "Report content · unlockd" };
 
 export default async function ReportPage({ searchParams }: { searchParams: Promise<{ url?: string }> }) {
   const { url } = await searchParams;

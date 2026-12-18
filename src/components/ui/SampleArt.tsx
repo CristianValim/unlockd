@@ -22,6 +22,11 @@ const PALETTES = [
   ["#36192e", "#ff8fb1", "#ffd6a0", "#1a0c16"],
 ];
 
+/** The artwork's own light colour, for the soft glow a post casts on the page behind it. */
+export function glowFor(seed: number): string {
+  return PALETTES[seed % PALETTES.length][1];
+}
+
 export function SampleArt({
   seed,
   ratio = 4 / 5,

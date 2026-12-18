@@ -5,7 +5,7 @@ import { getConversations, getOnlineCreators } from "@/lib/data";
 import { ChatRowContent } from "@/components/shell/InboxPopover";
 import { OnlineChatRow } from "./OnlineChatRow";
 
-export const metadata = { title: "Messages · Unlockd" };
+export const metadata = { title: "Messages · unlockd" };
 
 const WAITING_SHOWN = 5;
 

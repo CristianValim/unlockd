@@ -19,7 +19,7 @@ type Tab = "posts" | "packs" | "services" | "feedback";
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
   const { handle } = await params;
-  return { title: `@${handle} · Unlockd` };
+  return { title: `@${handle} · unlockd` };
 }
 
 export default async function ProfilePage({
@@ -52,17 +52,32 @@ export default async function ProfilePage({
   };
   const label: Record<Tab, string> = { posts: "Posts", packs: "Packs", services: "Services", feedback: "Feedback" };
 
+  const stats = creator
+    ? [
+        { n: counts.posts, label: counts.posts === 1 ? "post" : "posts" },
+        { n: counts.packs, label: counts.packs === 1 ? "pack" : "packs" },
+        { n: counts.services, label: counts.services === 1 ? "service" : "services" },
+      ]
+    : [{ n: counts.posts, label: counts.posts === 1 ? "post" : "posts" }];
+
   return (
-    <main>
-      <header className="profile-head">
-        <Avatar person={profile} size={6} />
-        <div>
-          <h1>
-            {profile.name}
+    <main className="profile-page">
+      {/* The hero is lit in the creator's own colour, like an artist page. */}
+      <header className="profile-hero" style={{ "--h": profile.hue } as React.CSSProperties}>
+        <span className="hero-light" aria-hidden="true" />
+        <div className="profile-avatar"><Avatar person={profile} size={7} /></div>
+        <div className="profile-id">
+          <h1>{profile.name}</h1>
+          <p className="handle">
+            @{profile.handle}
             {creator && <span className="pill lilac">Creator</span>}
             <OnlinePill id={profile.id} online={profile.online} />
-          </h1>
-          <span className="handle">@{profile.handle}</span>
+          </p>
+          <ul className="stats" aria-label="Profile stats">
+            {stats.map((s) => (
+              <li key={s.label}><b className="num">{s.n}</b> {s.label}</li>
+            ))}
+          </ul>
           {profile.bio && <p className="bio">{profile.bio}</p>}
           <div className="meta">
             {profile.location && <span><MapPin size={14} /> {profile.location}</span>}
@@ -100,10 +115,10 @@ export default async function ProfilePage({
       </header>
 
       {tabs.length > 1 && (
-        <nav className="tabs" aria-label="Profile sections">
+        <nav className="segmented profile-tabs" aria-label="Profile sections">
           {tabs.map((t) => (
             <Link key={t} href={t === "posts" ? `/u/${profile.handle}` : `/u/${profile.handle}?tab=${t}`} aria-current={t === tab ? "page" : undefined} scroll={false}>
-              {label[t]} <span className="n">{counts[t]}</span>
+              {label[t]}
             </Link>
           ))}
         </nav>
@@ -118,7 +133,7 @@ export default async function ProfilePage({
             {own && <Link href="/" className="button small">Write a post</Link>}
           </div>
         ) : (
-          <div className="feed" style={{ maxWidth: "38rem" }}>
+          <div className="feed">
             {profile.posts.map((p) => (
               <PostCard key={p.id} post={p} signedIn={viewer.signedIn} saved={savedIds.includes(p.id)} ownsIt={own} myHandle={viewer.me?.handle ?? null} />
             ))}

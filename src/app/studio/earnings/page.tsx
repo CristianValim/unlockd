@@ -4,7 +4,7 @@ import { requireCreator } from "@/lib/creator";
 import { getEarnings } from "@/lib/data";
 import { formatPrice } from "@/lib/money";
 
-export const metadata = { title: "Earnings · Unlockd" };
+export const metadata = { title: "Earnings · unlockd" };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Lisbon" });
 

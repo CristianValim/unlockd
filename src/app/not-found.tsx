@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { KeyRound, Search } from "lucide-react";
 
-export const metadata: Metadata = { title: "Page not found · Unlockd" };
+export const metadata: Metadata = { title: "Page not found · unlockd" };
 
 /**
  * Every unknown URL, and every notFound() in the app: a missing profile, pack, service or chat.

@@ -51,7 +51,7 @@ const packs: Record<string, Pack[]> = {
 const services: Record<string, Service[]> = {
   luna_vale: [
     { id: "sample-svc-1", title: "Custom photo set", description: "10 photos with the outfit and setting you choose.", priceCents: 4500, currency: "EUR", detail: "Delivered in 5 days" },
-    { id: "sample-svc-2", title: "Private video call", description: "One-to-one call on Unlockd. Camera optional on your side.", priceCents: 3000, currency: "EUR", detail: "15 minutes" },
+    { id: "sample-svc-2", title: "Private video call", description: "One-to-one call on unlockd. Camera optional on your side.", priceCents: 3000, currency: "EUR", detail: "15 minutes" },
     { id: "sample-svc-3", title: "Personal voice note", description: "A voice message just for you, up to 3 minutes.", priceCents: 1200, currency: "EUR", detail: "Delivered in 2 days" },
   ],
   iris_noir: [

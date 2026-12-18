@@ -6,7 +6,7 @@ import { applyPaymentEvent } from "@/lib/payments/apply-event";
 import { formatPrice } from "@/lib/money";
 import { formatAccessDuration } from "@/lib/access/duration";
 
-export const metadata = { title: "Test checkout · Unlockd" };
+export const metadata = { title: "Test checkout · unlockd" };
 
 export default async function MockCheckoutPage({ params }: { params: Promise<{ purchaseId: string }> }) {
   if (!mockPaymentsEnabled()) notFound();

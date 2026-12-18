@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireCreator } from "@/lib/creator";
 import { NewServiceForm } from "../ServiceForms";
 
-export const metadata = { title: "New service · Unlockd" };
+export const metadata = { title: "New service · unlockd" };
 
 export default async function NewServicePage() {
   await requireCreator("/studio/services/new");

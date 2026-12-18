@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { PostCard } from "@/components/feed/PostCard";
 import { getSavedPosts } from "@/lib/data";
 
-export const metadata = { title: "Saved · Unlockd" };
+export const metadata = { title: "Saved · unlockd" };
 
 export default async function SavedPage() {
   const { user } = await requireUser("/saved");

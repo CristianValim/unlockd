@@ -27,9 +27,9 @@ export type ChatContext = {
   sold: ChatContextItem[];
   /** My purchases from them. */
   bought: ChatContextItem[];
-  /** I sell on Unlockd, so "hasn't bought from you" is worth saying. */
+  /** I sell on unlockd, so "hasn't bought from you" is worth saying. */
   meIsCreator: boolean;
-  /** They sell on Unlockd, so a buyer can be pointed to their packs and services. */
+  /** They sell on unlockd, so a buyer can be pointed to their packs and services. */
   otherIsCreator: boolean;
 };
 

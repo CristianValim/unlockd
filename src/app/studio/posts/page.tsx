@@ -4,7 +4,7 @@ import { PostList, type PostRow } from "@/components/PostList";
 import { deletePost } from "./actions";
 import { PostForm } from "./PostForm";
 
-export const metadata = { title: "Posts · Unlockd" };
+export const metadata = { title: "Posts · unlockd" };
 
 export default async function StudioPostsPage() {
   const { supabase, creator } = await requireCreator("/studio/posts");

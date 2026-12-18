@@ -21,7 +21,7 @@ function reasonFor(error: { code?: string; message?: string } | null): string {
   const message = error?.message ?? "";
   if (message.includes("rate_limited")) return "Too many messages this hour. Try again later";
   if (error?.code === "42501") return "You can't message this account";
-  if (/fetch|network/i.test(message)) return "Couldn't reach Unlockd";
+  if (/fetch|network/i.test(message)) return "Couldn't reach unlockd";
   return "Something went wrong";
 }
 

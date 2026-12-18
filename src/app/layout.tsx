@@ -9,7 +9,7 @@ import "./globals.css";
 const onest = Onest({ subsets: ["latin", "latin-ext"], variable: "--font-onest", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Unlockd",
+  title: "unlockd",
   description: "Adults-only creator packs. Pay once per pack.",
   manifest: "/manifest.webmanifest",
   robots: { index: false, follow: false },

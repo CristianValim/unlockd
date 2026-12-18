@@ -8,7 +8,7 @@ import { ThumbnailUploader } from "@/components/studio/ThumbnailUploader";
 import { deleteService, setServiceStatus } from "../actions";
 import { EditServiceForm } from "../ServiceForms";
 
-export const metadata = { title: "Edit service · Unlockd" };
+export const metadata = { title: "Edit service · unlockd" };
 
 const ERRORS: Record<string, string> = {
   kyc: "Verify your identity in the studio before publishing.",

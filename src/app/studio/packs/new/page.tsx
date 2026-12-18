@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireCreator } from "@/lib/creator";
 import { NewPackForm } from "./NewPackForm";
 
-export const metadata = { title: "New pack · Unlockd" };
+export const metadata = { title: "New pack · unlockd" };
 
 export default async function NewPackPage() {
   await requireCreator("/studio/packs/new");

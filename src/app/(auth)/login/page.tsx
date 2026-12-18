@@ -3,7 +3,7 @@ import { safeNext } from "@/lib/auth";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { LoginForm } from "./LoginForm";
 
-export const metadata = { title: "Sign in · Unlockd" };
+export const metadata = { title: "Sign in · unlockd" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
