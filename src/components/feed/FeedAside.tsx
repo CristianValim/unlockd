@@ -95,7 +95,8 @@ export function FeedAside({
         <nav aria-label="More">
           <Link href="/explore">Explore</Link>
           <Link href="/report">Report content</Link>
-          {signedIn && <Link href="/account">Account</Link>}
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
         <p>18+ only. Pay once per pack, no subscriptions.</p>
         <p>© {new Date().getFullYear()} unlockd</p>

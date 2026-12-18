@@ -66,6 +66,10 @@ export function SignupForm({ ageText, termsText }: { ageText: string; termsText:
         <legend>Before you continue</legend>
         <Consent name="age" checked={age} onChange={setAge} text={ageText} />
         <Consent name="terms" checked={terms} onChange={setTerms} text={termsText} />
+        <p className="consent-links">
+          Read the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and the{" "}
+          <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> (open in a new tab).
+        </p>
       </fieldset>
 
       {error && (

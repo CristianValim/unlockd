@@ -17,7 +17,10 @@ export function AgeGate() {
           </form>
           <a href="https://www.google.com" className="button secondary">Leave</a>
         </div>
-        <small>Explicit content stays hidden until you sign in. Buying requires age verification.</small>
+        <small>
+          Explicit content stays hidden until you sign in. Buying requires age verification.{" "}
+          <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
+        </small>
       </div>
     </div>
   );

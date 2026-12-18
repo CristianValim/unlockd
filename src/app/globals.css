@@ -340,6 +340,36 @@ form { margin: 0; }
 .mini-pack .t span, .mini-people .t span { color: var(--text-3); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-pack .price-btn { min-height: 1.875rem; padding: 0 0.8rem; font-size: 0.75rem; }
 .mini-pack .thumb .tag { display: none; }
+
+/* ---------- Legal pages: a single readable column ---------- */
+.legal { max-width: 44rem; }
+.legal-head h1 { font-size: 2.25rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.4rem; }
+.legal-version { margin: 0; color: var(--text-3); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.legal-intro { margin: 1rem 0 1.5rem; color: var(--text-2); font-size: 1rem; }
+.legal-intro p { margin: 0; }
+.legal-toc { margin: 1.75rem 0 0.5rem; padding: 1rem 1.25rem; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--hair); }
+.legal-toc h2 { margin: 0 0 0.5rem; font-size: 0.8125rem; color: var(--text-2); font-weight: 600; }
+.legal-toc ol { margin: 0; padding-left: 1.25rem; columns: 2 14rem; column-gap: 2rem; font-size: 0.875rem; line-height: 1.9; }
+.legal-toc a { color: var(--text-2); text-decoration: none; }
+.legal-toc a:hover { color: var(--text); text-decoration: underline; }
+.legal section { scroll-margin-top: 1.5rem; }
+.legal section h2 { margin: 2.5rem 0 0.75rem; }
+.legal section h2 .n { color: var(--text-3); font-weight: 600; margin-right: 0.15rem; }
+.legal p, .legal li, .legal dd { color: var(--text-2); line-height: 1.65; max-width: 68ch; }
+.legal p { margin: 0 0 0.85rem; }
+.legal ul { margin: 0 0 0.85rem; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+.legal li::marker { color: var(--lilac); }
+.legal b, .legal dt { color: var(--text); font-weight: 650; }
+.legal a { color: var(--lilac); }
+.legal blockquote { margin: 0 0 0.85rem; padding: 0.75rem 1rem; border-left: 2px solid var(--lilac-line); border-radius: 0 var(--r) var(--r) 0; background: var(--lilac-wash); color: var(--text); }
+.legal-dl { margin: 0; display: grid; gap: 0.15rem; }
+.legal-dl dt { margin-top: 0.75rem; }
+.legal-dl dt:first-child { margin-top: 0; }
+.legal-dl dd { margin: 0; }
+.legal .callout { margin-bottom: 0; }
+.consent-links { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--text-3); }
+.consent-links a, .gate-box small a { color: var(--lilac); }
+.legal-other { margin-top: 3rem !important; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 /* Price buttons own the lilac fill here; follow is a quiet lilac word. */
 .mini-people button { background: transparent; color: var(--lilac); min-height: 2rem; padding: 0 0.6rem; }
 .mini-people button:hover { background: var(--lilac-wash); color: var(--lilac-hover); }

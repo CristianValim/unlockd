@@ -94,7 +94,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           )}
           <small>
-            18+ only. <Link href="/report">Report content</Link>
+            18+ only. <Link href="/report">Report content</Link> · <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link>
           </small>
         </div>
       </aside>
