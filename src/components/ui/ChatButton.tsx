@@ -27,15 +27,8 @@ export function ChatButton({
       </Link>
     );
   }
-  if (person.sample) {
-    return (
-      <Link href={target} className={`button ${cls}`} aria-label={label}>
-        {content}
-      </Link>
-    );
-  }
   return (
-    <StartChatButton userId={person.id} handle={person.handle} className={cls} label={label}>
+    <StartChatButton userId={person.id} handle={person.handle} sample={person.sample} className={cls} label={label}>
       {content}
     </StartChatButton>
   );

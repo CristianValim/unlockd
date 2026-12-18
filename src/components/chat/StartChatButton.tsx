@@ -5,16 +5,21 @@ import { useRouter } from "next/navigation";
 import { openConversation } from "@/app/_actions/inbox";
 import { useChatDock } from "./ChatDock";
 
-/** Finds or starts the chat with someone and opens it in a mini chat window. */
+/**
+ * Finds or starts the chat with someone and opens it in a mini chat window.
+ * Sample people (dev data) open their preview chat in the window instead.
+ */
 export function StartChatButton({
   userId,
   handle,
+  sample = false,
   className,
   label,
   children,
 }: {
   userId: string;
   handle: string;
+  sample?: boolean;
   className?: string;
   label?: string;
   children: React.ReactNode;
@@ -32,6 +37,10 @@ export function StartChatButton({
       disabled={pending}
       onClick={() =>
         start(async () => {
+          if (sample) {
+            dock.open(`sample:${handle}`);
+            return;
+          }
           const res = await openConversation(userId);
           if ("id" in res) dock.open(res.id);
           else if (res.error === "auth") router.push(`/login?next=${encodeURIComponent(`/u/${handle}`)}`);

@@ -6,8 +6,10 @@ import {
   clearNotifications,
   getConversations,
   getNotifications,
+  getSampleChat,
   markNotificationsRead,
   getPeopleById as peopleById,
+  type ChatMessage,
   type ConversationSummary,
   type Notification,
   type ProfileSummary,
@@ -105,4 +107,12 @@ export async function openConversation(otherId: string): Promise<{ id: string } 
   const { data, error } = await s.supabase.from("conversations").insert({ user_a: s.userId, user_b: otherId }).select("id").single();
   if (error) return { error: error.message.includes("rate_limited") ? "rate" : "chat" };
   return { id: data.id };
+}
+
+export type LoadedSampleChat = { person: ProfileSummary; messages: ChatMessage[] };
+
+/** Sample people (dev data) get a preview chat whose messages stay in the browser tab. */
+export async function loadSampleChat(handle: string): Promise<LoadedSampleChat | null> {
+  if (!/^[a-z0-9_]{3,30}$/.test(handle) || !(await session())) return null;
+  return getSampleChat(handle);
 }

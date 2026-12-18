@@ -1,13 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SendHorizontal } from "lucide-react";
 import type { ChatMessage } from "@/lib/data";
 
 const fmt = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 /** Sample chat: messages stay in this tab only. The real chat lives at /messages/[conversationId]. */
-export function PreviewChat({ initial, name, draft }: { initial: ChatMessage[]; name: string; draft?: string }) {
+export function PreviewChat({
+  initial,
+  name,
+  draft,
+  compact = false,
+}: {
+  initial: ChatMessage[];
+  name: string;
+  draft?: string;
+  /** Mini chat window in the corner. */
+  compact?: boolean;
+}) {
+  const inputId = useId();
   const [messages, setMessages] = useState(initial);
   const [text, setText] = useState(draft ?? "");
   const end = useRef<HTMLDivElement>(null);
@@ -25,7 +37,7 @@ export function PreviewChat({ initial, name, draft }: { initial: ChatMessage[]; 
 
   return (
     <>
-      <div className="chat" aria-live="polite">
+      <div className={`chat${compact ? " compact" : ""}`} aria-live="polite">
         {messages.length === 0 && <p className="muted" style={{ textAlign: "center" }}>Say hello to {name}.</p>}
         {messages.map((m) => (
           <div key={m.id} className={`bubble ${m.mine ? "mine" : ""}`}>
@@ -36,9 +48,10 @@ export function PreviewChat({ initial, name, draft }: { initial: ChatMessage[]; 
         <div ref={end} />
       </div>
       <form className="composer" onSubmit={send}>
-        <label htmlFor="msg" className="sr-only">Message</label>
+        <label htmlFor={inputId} className="sr-only">Message</label>
         <textarea
-          id="msg"
+          id={inputId}
+          autoFocus={compact}
           rows={1}
           maxLength={4000}
           placeholder={`Message ${name}`}
@@ -48,7 +61,7 @@ export function PreviewChat({ initial, name, draft }: { initial: ChatMessage[]; 
             if (e.key === "Enter" && !e.shiftKey) send(e);
           }}
         />
-        <button type="submit" className="icon-btn" style={{ background: "var(--lilac)", color: "var(--lilac-ink)", width: "2.75rem", height: "2.75rem" }} aria-label="Send" disabled={!text.trim()}>
+        <button type="submit" className="icon-btn send" aria-label="Send" disabled={!text.trim()}>
           <SendHorizontal size={18} />
         </button>
       </form>
