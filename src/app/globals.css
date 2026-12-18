@@ -935,6 +935,46 @@ main.auth {
 .ctx-item[data-tone="off"] span { color: var(--text-3); }
 .ctx-more { align-self: center; color: var(--text-3); }
 
+/* ---------- Chat: day dividers, message box, closed and sample states ---------- */
+.chat-day { display: flex; align-items: center; gap: 0.75rem; margin: 0.6rem 0 0.2rem; color: var(--text-3); font-size: 0.75rem; font-weight: 600; }
+.chat-day::before, .chat-day::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.chat-empty { text-align: center; margin: auto 0 0; }
+.bubble.mine time { opacity: 0.85; }
+
+.composer { position: relative; }
+.composer textarea { field-sizing: content; overflow-y: auto; }
+.composer-hint {
+  position: absolute; right: 3.5rem; bottom: calc(100% + 0.3rem); margin: 0; pointer-events: none;
+  font-size: 0.6875rem; color: var(--text-3); opacity: 0; transition: opacity 160ms var(--ease);
+}
+.composer:focus-within .composer-hint { opacity: 1; }
+.chat-win .composer-hint { display: none; }
+
+.chat-closed { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding: 0.75rem 0 0; border-top: 1px solid var(--line); }
+.chat-closed p { margin: 0; color: var(--text-2); font-size: 0.875rem; }
+.chat-note { margin: 0; padding: 0.4rem 0 0; color: var(--text-3); font-size: 0.75rem; text-align: center; }
+
+/* Chat list: search and filters */
+.msgs-tools { display: grid; gap: 0.6rem; margin: 0 0.35rem 0.75rem; }
+.msgs-tools .search input { padding-top: 0.5rem; padding-bottom: 0.5rem; font-size: 0.875rem; }
+.msgs-filters { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.msgs-filters .chip { min-height: 0; padding: 0.3rem 0.75rem; }
+.msgs-filters .chip:hover { background: var(--surface); }
+.msgs-filters .chip[aria-pressed="true"],
+.msgs-filters .chip[aria-pressed="true"]:hover { background: var(--lilac-wash); border-color: var(--lilac-line); color: var(--text); }
+.chat-row .tag.sample { background: var(--surface-3); color: var(--text-2); }
+.msgs-online .chat-row { width: 100%; }
+
+/* Loading placeholder for a chat */
+.sk { display: block; height: 0.75rem; border-radius: 999px; background: var(--surface-2); animation: sk-pulse 1.4s ease-in-out infinite; }
+@keyframes sk-pulse { 50% { opacity: 0.55; } }
+.sk-avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; flex: none; }
+.sk-lines { display: grid; gap: 0.4rem; }
+.sk-bubble { height: 2.4rem; border-radius: 18px 18px 18px 6px; justify-self: start; }
+.sk-bubble.mine { justify-self: end; border-radius: 18px 18px 6px 18px; background: var(--lilac-wash); }
+.sk-input { flex: 1; height: 2.75rem; border-radius: 22px; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
 /* Phones: an open chat takes the whole screen; only the messages scroll, header and composer stay put. */
 @media (max-width: 900px) {
   body:has(.msgs[data-index="false"]) .mobile-top,

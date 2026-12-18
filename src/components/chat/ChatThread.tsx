@@ -1,17 +1,29 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { SendHorizontal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useUnread } from "@/components/shell/Unread";
+import { UnblockButton } from "@/components/ui/UnblockButton";
+import { clockTime } from "@/lib/format";
 import { announceSent } from "./events";
-
-const fmt = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+import { Composer } from "./Composer";
+import { DaySeparated } from "./DaySeparated";
 
 export type Message = { id: string; sender_id: string; body: string; created_at: string };
 
-/** A message shown before the server confirms it: sending, or failed with a way to retry. */
-type Pending = { key: string; body: string; createdAt: string; failed: boolean };
+/** A message shown before the server confirms it: sending, or failed with the reason and a way to retry. */
+type Pending = { key: string; body: string; createdAt: string; failed: string | null };
+type Item = { kind: "sent"; m: Message } | { kind: "pending"; p: Pending };
+
+/** Says why a message didn't go, in words the sender can act on. */
+function reasonFor(error: { code?: string; message?: string } | null): string {
+  if (typeof navigator !== "undefined" && !navigator.onLine) return "You're offline";
+  const message = error?.message ?? "";
+  if (message.includes("rate_limited")) return "Too many messages this hour. Try again later";
+  if (error?.code === "42501") return "You can't message this account";
+  if (/fetch|network/i.test(message)) return "Couldn't reach Unlockd";
+  return "Something went wrong";
+}
 
 export function ChatThread({
   conversationId,
@@ -19,6 +31,7 @@ export function ChatThread({
   otherName,
   initial,
   canSend,
+  blockedHandle,
   compact = false,
   autoFocus = false,
 }: {
@@ -28,19 +41,20 @@ export function ChatThread({
   otherName: string;
   initial: Message[];
   canSend: boolean;
+  /** Set when the signed-in person blocked the other one: the closed chat then offers Unblock. */
+  blockedHandle?: string;
   /** Mini chat window in the corner. */
   compact?: boolean;
   autoFocus?: boolean;
 }) {
-  const inputId = useId();
   const [messages, setMessages] = useState(initial);
   const [pending, setPending] = useState<Pending[]>([]);
   const [draft, setDraft] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [heard, setHeard] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
   const supabase = useRef(createClient()).current;
   const { refresh } = useUnread();
+  const firstName = otherName.split(" ")[0];
 
   // Reading the chat clears its unread messages; new messages that arrive while it is open count as read too.
   const lastIncoming = [...messages].reverse().find((m) => m.sender_id !== userId)?.id;
@@ -80,15 +94,14 @@ export function ChatThread({
   }, [messages.length, pending.length]);
 
   async function deliver(p: Pending) {
-    setPending((prev) => prev.map((x) => (x.key === p.key ? { ...x, failed: false } : x)));
+    setPending((prev) => prev.map((x) => (x.key === p.key ? { ...x, failed: null } : x)));
     const { data, error } = await supabase
       .from("messages")
       .insert({ conversation_id: conversationId, sender_id: userId, body: p.body })
       .select("id, sender_id, body, created_at")
       .single<Message>();
     if (error || !data) {
-      setPending((prev) => prev.map((x) => (x.key === p.key ? { ...x, failed: true } : x)));
-      if (error?.message.includes("rate_limited")) setError("You've sent a lot of messages in the last hour. Try again later.");
+      setPending((prev) => prev.map((x) => (x.key === p.key ? { ...x, failed: reasonFor(error) } : x)));
       return;
     }
     setPending((prev) => prev.filter((x) => x.key !== p.key));
@@ -96,77 +109,77 @@ export function ChatThread({
     announceSent({ conversationId, body: data.body, createdAt: data.created_at });
   }
 
-  function send(e: React.FormEvent) {
-    e.preventDefault();
+  function send() {
     const body = draft.trim();
     if (!body) return;
     // Clearing the box at once means a second Enter has nothing to send twice.
     setDraft("");
-    setError(null);
-    const p: Pending = { key: crypto.randomUUID(), body, createdAt: new Date().toISOString(), failed: false };
+    const p: Pending = { key: crypto.randomUUID(), body, createdAt: new Date().toISOString(), failed: null };
     setPending((prev) => [...prev, p]);
     void deliver(p);
   }
 
   const discard = (key: string) => setPending((prev) => prev.filter((x) => x.key !== key));
 
+  const items: Item[] = [
+    ...messages.map((m): Item => ({ kind: "sent", m })),
+    ...pending.map((p): Item => ({ kind: "pending", p })),
+  ];
+
   return (
     <>
       <div className={`chat${compact ? " compact" : ""}`} role="log" aria-live="off" aria-label={`Chat with ${otherName}`}>
-        {messages.length === 0 && pending.length === 0 && <p className="muted" style={{ textAlign: "center" }}>No messages yet. Say hello.</p>}
-        {messages.map((m) => {
-          const mine = m.sender_id === userId;
-          return (
-            <div key={m.id} className={`bubble ${mine ? "mine" : ""}`}>
-              <span className="sr-only">{mine ? "You" : otherName}: </span>
-              {m.body}
-              <time dateTime={m.created_at}>{fmt(m.created_at)}</time>
-            </div>
-          );
-        })}
-        {pending.map((p) => (
-          <div key={p.key} className="bubble mine" data-state={p.failed ? "failed" : "sending"}>
-            <span className="sr-only">You: </span>
-            {p.body}
-            {p.failed ? (
-              <span className="meta" role="alert">
-                Not sent ·{" "}
-                <button type="button" className="link" onClick={() => void deliver(p)}>Retry</button>
-                {" · "}
-                <button type="button" className="link" onClick={() => discard(p.key)}>Remove</button>
-              </span>
-            ) : (
-              <span className="meta">Sending…</span>
-            )}
-          </div>
-        ))}
+        {items.length === 0 && <p className="muted chat-empty">Say hello to {firstName}.</p>}
+        <DaySeparated
+          items={items}
+          at={(i) => (i.kind === "sent" ? i.m.created_at : i.p.createdAt)}
+          keyOf={(i) => (i.kind === "sent" ? i.m.id : i.p.key)}
+          render={(i) => {
+            if (i.kind === "sent") {
+              const mine = i.m.sender_id === userId;
+              return (
+                <div className={`bubble ${mine ? "mine" : ""}`}>
+                  <span className="sr-only">{mine ? "You" : otherName}: </span>
+                  {i.m.body}
+                  <time dateTime={i.m.created_at} suppressHydrationWarning>{clockTime(i.m.created_at)}</time>
+                </div>
+              );
+            }
+            const p = i.p;
+            return (
+              <div className="bubble mine" data-state={p.failed ? "failed" : "sending"}>
+                <span className="sr-only">You: </span>
+                {p.body}
+                {p.failed ? (
+                  <span className="meta" role="alert">
+                    Not sent: {p.failed} ·{" "}
+                    <button type="button" className="link" onClick={() => void deliver(p)}>Retry</button>
+                    {" · "}
+                    <button type="button" className="link" onClick={() => discard(p.key)}>Remove</button>
+                  </span>
+                ) : (
+                  <span className="meta">Sending…</span>
+                )}
+              </div>
+            );
+          }}
+        />
         <div ref={bottom} />
       </div>
       {/* Only messages from the other person are read aloud; your own are already on screen as you send them. */}
       <p className="sr-only" aria-live="polite">{heard}</p>
       {canSend ? (
-        <form onSubmit={send} className="composer">
-          <label htmlFor={inputId} className="sr-only">Message</label>
-          <textarea
-            id={inputId}
-            rows={1}
-            autoFocus={autoFocus}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) send(e);
-            }}
-            maxLength={4000}
-            placeholder="Write a message"
-          />
-          <button type="submit" className="icon-btn send" aria-label="Send" disabled={!draft.trim()}>
-            <SendHorizontal size={18} />
-          </button>
-        </form>
+        <Composer value={draft} onChange={setDraft} onSend={send} placeholder={`Message ${firstName}`} autoFocus={autoFocus} />
+      ) : blockedHandle ? (
+        <div className="chat-closed">
+          <p>You blocked @{blockedHandle}. Neither of you can send messages here.</p>
+          <UnblockButton handle={blockedHandle} />
+        </div>
       ) : (
-        <p className="muted composer">This chat is closed because one of you blocked the other.</p>
+        <div className="chat-closed">
+          <p>This chat is closed because one of you blocked the other.</p>
+        </div>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
     </>
   );
 }

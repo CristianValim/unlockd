@@ -1,8 +1,7 @@
-import Link from "next/link";
-import { MessageCircle, MessagesSquare } from "lucide-react";
+import { MessagesSquare } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { Avatar } from "@/components/ui/Avatar";
 import { getOnlineCreators } from "@/lib/data";
+import { OnlineChatRow } from "./OnlineChatRow";
 
 export const metadata = { title: "Messages · Unlockd" };
 
@@ -16,7 +15,7 @@ export default async function MessagesPage() {
       <div className="msgs-pick">
         <MessagesSquare size={30} />
         <h2>Pick a chat</h2>
-        <p>Choose someone on the left, or start a chat from anyone&apos;s profile.</p>
+        <p>Choose a chat from your list, or start one from anyone&apos;s profile.</p>
       </div>
 
       {online.length > 0 && (
@@ -25,11 +24,7 @@ export default async function MessagesPage() {
           <ul className="notif-list">
             {online.map((p) => (
               <li key={p.id}>
-                <Link href={p.sample ? `/messages/preview/${p.handle}` : `/u/${p.handle}`} className="notif">
-                  <Avatar person={p} />
-                  <span className="txt"><b>{p.name}</b><time>@{p.handle}</time></span>
-                  <MessageCircle size={18} className="muted" />
-                </Link>
+                <OnlineChatRow person={p} />
               </li>
             ))}
           </ul>

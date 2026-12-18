@@ -4,7 +4,7 @@ import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { Avatar } from "@/components/ui/Avatar";
 import { MoreMenu } from "@/components/ui/MoreMenu";
-import { hueFor } from "@/lib/data";
+import { hueFor, isBlocked } from "@/lib/data";
 import { getChatContext, type ChatContext, type ChatContextItem } from "@/lib/data/chat-context";
 import { ChatThread, type Message } from "@/components/chat/ChatThread";
 import { ChatHeadStatus } from "@/components/chat/ChatHeadStatus";
@@ -38,6 +38,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
 
   const handle = other?.handle ?? "account";
   const name = other?.display_name || `@${handle}`;
+  // A closed chat offers Unblock only to the person who blocked.
+  const iBlocked = blocked ? await isBlocked(handle) : false;
 
   return (
     <main className="chat-page">
@@ -53,7 +55,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
         </div>
       </header>
       <ContextStrip context={context} />
-      <ChatThread conversationId={conversation.id} userId={user.id} otherName={name} initial={messages ?? []} canSend={!blocked} />
+      <ChatThread conversationId={conversation.id} userId={user.id} otherName={name} initial={messages ?? []} canSend={!blocked} blockedHandle={iBlocked ? handle : undefined} />
     </main>
   );
 }

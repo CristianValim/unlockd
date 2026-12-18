@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Ban, Flag, Link2, MoreHorizontal } from "lucide-react";
 import { toggleBlock } from "@/app/_actions/prefs";
 
@@ -12,6 +13,7 @@ export function MoreMenu({ handle, name, path, label = "More options" }: { handl
   const [note, setNote] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const ref = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     if (!open) return;
@@ -66,10 +68,12 @@ export function MoreMenu({ handle, name, path, label = "More options" }: { handl
                     start(async () => {
                       await toggleBlock(handle);
                       setNote(`You blocked ${name}. You won't see their posts or messages.`);
+                      // An open chat closes at once instead of failing on the next send.
+                      router.refresh();
                     })
                   }
                 >
-                  <Ban size={16} /> Tap again to block {name}
+                  <Ban size={16} /> Confirm: block {name}
                 </button>
               ) : (
                 <button type="button" role="menuitem" className="danger" onClick={() => setConfirmBlock(true)}>
