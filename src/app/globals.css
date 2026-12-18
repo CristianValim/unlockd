@@ -630,3 +630,96 @@ a.card:hover { border-color: var(--lilac-line); }
 .g-lock svg { width: 2rem; height: 2rem; padding: 0.45rem; border-radius: 999px; background: rgba(18, 14, 25, 0.7); color: var(--lilac); box-sizing: border-box; }
 .g-more { display: grid; place-content: center; justify-items: center; gap: 0.35rem; padding: 0.5rem; text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--text-2); }
 .g-more svg { color: var(--lilac); }
+
+/* ---------- Sign up / sign in ---------- */
+main.auth {
+  max-width: 64rem; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start; padding-top: 3rem;
+}
+.auth-main { display: grid; gap: 1.75rem; }
+.auth-head h1 { font-size: 1.875rem; letter-spacing: -0.025em; margin-bottom: 0.5rem; }
+.auth-head p { margin: 0; max-width: 34ch; text-wrap: pretty; }
+
+.auth-form { display: grid; gap: 1.125rem; }
+.auth-form .field { display: grid; gap: 0.4rem; }
+.auth-form .field > label { font-size: 0.875rem; font-weight: 600; }
+.auth-form input:not([type="checkbox"]):not([type="hidden"]) { width: 100%; min-height: 2.875rem; }
+.pw { position: relative; }
+.pw input { padding-right: 3rem; }
+.pw .icon-btn { position: absolute; right: 0.3rem; top: 50%; translate: 0 -50%; color: var(--text-3); }
+.pw .icon-btn:hover { color: var(--text); }
+.pw .icon-btn[aria-pressed="true"] { color: var(--text-2); }
+.rule { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.8125rem; color: var(--text-3); transition: color 200ms var(--ease); }
+.rule svg { opacity: 0.45; transition: opacity 200ms var(--ease); }
+.rule.met { color: var(--ok); }
+.rule.met svg { opacity: 1; }
+
+.consents { border: 0; padding: 0; margin: 0.25rem 0 0; display: grid; gap: 0.5rem; min-width: 0; }
+.consents legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 600; }
+.consent-row {
+  position: relative; display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: start;
+  padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+  color: var(--text-2); font-size: 0.875rem; line-height: 1.45; cursor: pointer;
+  transition: border-color 160ms var(--ease), background 160ms var(--ease), color 160ms var(--ease);
+}
+.consent-row:hover { border-color: var(--line-strong); }
+.consent-row input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.consent-row .box {
+  display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-top: 0.05rem; border-radius: 6px;
+  border: 1.5px solid var(--line-strong); background: var(--bg); color: var(--lilac-ink);
+  transition: background 160ms var(--ease), border-color 160ms var(--ease);
+}
+.consent-row .box svg { opacity: 0; scale: 0.6; transition: opacity 160ms var(--ease), scale 220ms var(--ease); }
+.consent-row:has(input:checked) { border-color: var(--lilac-line); background: var(--lilac-wash); color: var(--text); }
+.consent-row:has(input:checked) .box { background: var(--lilac); border-color: var(--lilac); }
+.consent-row:has(input:checked) .box svg { opacity: 1; scale: 1; }
+.consent-row:has(input:focus-visible) { outline: 2px solid var(--lilac); outline-offset: 2px; }
+
+.auth-error {
+  display: flex; gap: 0.6rem; align-items: flex-start; margin: 0; padding: 0.75rem 0.9rem; border-radius: var(--r);
+  color: var(--danger); background: rgba(255, 152, 164, 0.08); border: 1px solid rgba(255, 152, 164, 0.3); font-size: 0.875rem;
+}
+.auth-error svg { flex: none; margin-top: 0.05rem; }
+.auth-submit { width: 100%; min-height: 3rem; font-size: 0.9375rem; margin-top: 0.25rem; }
+.auth-submit:disabled { opacity: 0.8; }
+.spin { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.auth-note { margin: -0.25rem 0 0; font-size: 0.8125rem; color: var(--text-3); text-align: center; }
+.auth-switch { margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--text-2); font-size: 0.875rem; }
+.auth-switch a { color: var(--lilac); font-weight: 600; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+
+.auth-done {
+  display: grid; gap: 0.75rem; justify-items: start; padding: 1.5rem; border-radius: var(--r-lg);
+  background: var(--surface); border: 1px solid var(--line);
+  animation: auth-in 420ms var(--ease) both;
+}
+.auth-done > svg { color: var(--ok); }
+.auth-done h2 { margin: 0; }
+.auth-done p { margin: 0; }
+.auth-done b { color: var(--text); font-weight: 600; word-break: break-all; }
+.auth-done button { margin-top: 0.5rem; }
+@keyframes auth-in { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
+
+.auth-side { position: relative; border-radius: var(--r-lg); overflow: hidden; align-self: stretch; min-height: 34rem; max-height: 40rem; box-shadow: var(--shadow); }
+.auth-side .auth-art { position: absolute; inset: 0; display: block; aspect-ratio: auto !important; }
+.auth-side .auth-art svg { width: 100%; height: 100%; display: block; }
+.auth-side-copy {
+  position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.25rem;
+  padding: 2rem; background: linear-gradient(to top, rgba(15, 10, 22, 0.92) 0%, rgba(15, 10, 22, 0.75) 45%, rgba(15, 10, 22, 0) 80%);
+}
+.auth-side-title { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; max-width: 18ch; text-wrap: balance; }
+.auth-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+.auth-side li { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; color: var(--text-2); font-size: 0.875rem; line-height: 1.45; }
+.auth-side li svg { color: var(--lilac); margin-top: 0.1rem; }
+.auth-side li b { color: var(--text); font-weight: 600; }
+
+@media (max-width: 900px) {
+  main.auth { grid-template-columns: 1fr; min-height: 0; max-width: 28rem; padding-top: 1.75rem; }
+  .auth-side { display: none; }
+  .auth-head h1 { font-size: 1.625rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin, .auth-done { animation: none; }
+}
