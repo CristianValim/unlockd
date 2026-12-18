@@ -4,15 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>unlockd · Architecture</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    :root { color-scheme: dark; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --color-paper:   #f5f5f5;
-      --color-ink:     #2d3142;
-      --color-muted:   #4f5d75;
-      --color-accent:  #bf4520;
-      --font-sans:     'Geist', system-ui, sans-serif;
+      --color-paper:   #17121f;
+      --color-ink:     #f3eef8;
+      --color-muted:   #bdb3cb;
+      --color-accent:  #c4a1ff;
+      --font-sans:     'Onest', system-ui, sans-serif;
       --font-serif:    'Instrument Serif', serif;
       --font-mono:     'Geist Mono', ui-monospace, monospace;
     }
@@ -57,151 +58,147 @@
     <div class="scroll">
     <svg viewBox="0 0 800 536" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
       <title id="architecture-title">unlockd architecture</title>
-      <desc id="architecture-desc">The browser talks to a Next.js 16 app, which uses Supabase Auth and Postgres, presigns private object storage and starts CCBill checkout; the browser also reads files by signed URL and listens to Supabase Realtime.</desc>
+      <desc id="architecture-desc">The browser frontend talks to a Next.js 16 backend, which uses Supabase Auth and Postgres, presigns private object storage and starts CCBill checkout; the browser also reads files by signed URL and listens to Supabase Realtime.</desc>
       <defs>
-        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
-        </pattern>
-        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
-        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
-        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bdb3cb"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c4a1ff"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#7ee2b0"/></marker>
       </defs>
 
-      <rect width="100%" height="100%" fill="#f5f5f5"/>
-      <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+      <rect width="100%" height="100%" fill="#17121f"/>
 
-      <!-- Zone: Supabase -->
-      <rect x="504" y="96" width="232" height="344" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
-      <rect x="516" y="100" width="72" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="552" y="109" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">SUPABASE</text>
+      <!-- Zone: Data tier (Supabase) -->
+      <rect x="504" y="96" width="232" height="344" rx="8" fill="rgba(243,238,248,0.02)" stroke="rgba(243,238,248,0.10)" stroke-width="0.8"/>
+      <rect x="516" y="100" width="88" height="12" rx="2" fill="#17121f"/>
+      <text x="560" y="109" fill="#958aa6" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">DATA · SUPABASE</text>
 
       <!-- Arrows (behind nodes) -->
       <!-- A: Browser -> Next.js, primary -->
-      <line x1="168" y1="272" x2="232" y2="272" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <line x1="168" y1="272" x2="232" y2="272" stroke="#c4a1ff" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
       <!-- B: Next.js -> Payments -->
-      <line x1="292" y1="240" x2="292" y2="160" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+      <line x1="292" y1="240" x2="292" y2="160" stroke="#7ee2b0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
       <!-- C: Payments -> Next.js webhook (async) -->
-      <line x1="348" y1="160" x2="348" y2="240" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+      <line x1="348" y1="160" x2="348" y2="240" stroke="#bdb3cb" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
       <!-- D: Next.js -> Object storage -->
-      <line x1="320" y1="304" x2="320" y2="400" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="320" y1="304" x2="320" y2="400" stroke="#bdb3cb" stroke-width="1.2" marker-end="url(#arrow)"/>
       <!-- E: Browser -> Object storage, signed URL -->
-      <path d="M 104,304 V 424 Q 104,432 112,432 H 232" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+      <path d="M 104,304 V 424 Q 104,432 112,432 H 232" fill="none" stroke="#7ee2b0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
       <!-- F: Browser -> Realtime websocket -->
-      <path d="M 104,240 V 64 Q 104,56 112,56 H 672 Q 680,56 680,64 V 128" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M 104,240 V 64 Q 104,56 112,56 H 672 Q 680,56 680,64 V 128" fill="none" stroke="#bdb3cb" stroke-width="1.2" marker-end="url(#arrow)"/>
       <!-- G: Next.js -> Auth -->
-      <line x1="408" y1="260" x2="532" y2="260" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="408" y1="260" x2="532" y2="260" stroke="#bdb3cb" stroke-width="1.2" marker-end="url(#arrow)"/>
       <!-- H: Next.js -> Postgres -->
-      <path d="M 408,284 H 460 Q 468,284 468,292 V 376 Q 468,384 476,384 H 532" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M 408,284 H 460 Q 468,284 468,292 V 376 Q 468,384 476,384 H 532" fill="none" stroke="#bdb3cb" stroke-width="1.2" marker-end="url(#arrow)"/>
       <!-- I: Postgres -> Realtime changes (async) -->
-      <path d="M 708,384 H 716 Q 724,384 724,376 V 168 Q 724,160 716,160 H 708" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+      <path d="M 708,384 H 716 Q 724,384 724,376 V 168 Q 724,160 716,160 H 708" fill="none" stroke="#bdb3cb" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
 
       <!-- Arrow labels -->
-      <rect x="180" y="254" width="40" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="200" y="263" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HTTPS</text>
+      <rect x="180" y="254" width="40" height="12" rx="2" fill="#17121f"/>
+      <text x="200" y="263" fill="#c4a1ff" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HTTPS</text>
 
-      <rect x="228" y="194" width="56" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="256" y="203" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHECKOUT</text>
+      <rect x="228" y="194" width="56" height="12" rx="2" fill="#17121f"/>
+      <text x="256" y="203" fill="#7ee2b0" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHECKOUT</text>
 
-      <rect x="356" y="194" width="52" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="382" y="203" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WEBHOOK</text>
+      <rect x="356" y="194" width="52" height="12" rx="2" fill="#17121f"/>
+      <text x="382" y="203" fill="#bdb3cb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WEBHOOK</text>
 
-      <rect x="328" y="346" width="52" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="354" y="355" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PRESIGN</text>
+      <rect x="328" y="346" width="52" height="12" rx="2" fill="#17121f"/>
+      <text x="354" y="355" fill="#bdb3cb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PRESIGN</text>
 
-      <rect x="112" y="356" width="68" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="146" y="365" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SIGNED URL</text>
+      <rect x="112" y="356" width="68" height="12" rx="2" fill="#17121f"/>
+      <text x="146" y="365" fill="#7ee2b0" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SIGNED URL</text>
 
-      <rect x="112" y="140" width="64" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="144" y="149" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WEBSOCKET</text>
+      <rect x="112" y="140" width="64" height="12" rx="2" fill="#17121f"/>
+      <text x="144" y="149" fill="#bdb3cb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WEBSOCKET</text>
 
-      <rect x="444" y="242" width="52" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="470" y="251" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SESSION</text>
+      <rect x="444" y="242" width="52" height="12" rx="2" fill="#17121f"/>
+      <text x="470" y="251" fill="#bdb3cb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SESSION</text>
 
-      <rect x="396" y="326" width="64" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="428" y="335" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SQL · RLS</text>
+      <rect x="396" y="326" width="64" height="12" rx="2" fill="#17121f"/>
+      <text x="428" y="335" fill="#bdb3cb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SQL · RLS</text>
 
-      <rect x="732" y="266" width="52" height="12" rx="2" fill="#f5f5f5"/>
-      <text x="758" y="275" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHANGES</text>
+      <rect x="732" y="266" width="52" height="12" rx="2" fill="#17121f"/>
+      <text x="758" y="275" fill="#bdb3cb" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHANGES</text>
 
-      <!-- Node: Browser (input) -->
-      <rect x="40" y="240" width="128" height="64" rx="6" fill="#f5f5f5"/>
-      <rect x="40" y="240" width="128" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
-      <rect x="48" y="248" width="32" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
-      <text x="64" y="257" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
-      <text x="104" y="276" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Browser</text>
-      <text x="104" y="292" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">React 19 client</text>
+      <!-- Node: Browser — frontend (input) -->
+      <rect x="40" y="240" width="128" height="64" rx="6" fill="#17121f"/>
+      <rect x="40" y="240" width="128" height="64" rx="6" fill="rgba(189,179,203,0.10)" stroke="#958aa6" stroke-width="1"/>
+      <rect x="48" y="248" width="48" height="12" rx="2" fill="transparent" stroke="rgba(149,138,166,0.50)" stroke-width="0.8"/>
+      <text x="72" y="257" fill="#958aa6" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FRONTEND</text>
+      <text x="104" y="276" fill="#f3eef8" font-size="12" font-weight="600" font-family="'Onest', sans-serif" text-anchor="middle">Browser</text>
+      <text x="104" y="292" fill="#bdb3cb" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">React 19 client</text>
 
-      <!-- Node: Next.js (focal) -->
-      <rect x="232" y="240" width="176" height="64" rx="6" fill="#f5f5f5"/>
-      <rect x="232" y="240" width="176" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
-      <rect x="240" y="248" width="28" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
-      <text x="254" y="257" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
-      <text x="320" y="276" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Next.js 16</text>
-      <text x="320" y="292" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">SSR · actions · /api</text>
+      <!-- Node: Next.js — backend (focal) -->
+      <rect x="232" y="240" width="176" height="64" rx="6" fill="#17121f"/>
+      <rect x="232" y="240" width="176" height="64" rx="6" fill="rgba(196,161,255,0.12)" stroke="#c4a1ff" stroke-width="1"/>
+      <rect x="240" y="248" width="48" height="12" rx="2" fill="transparent" stroke="rgba(196,161,255,0.50)" stroke-width="0.8"/>
+      <text x="264" y="257" fill="#c4a1ff" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BACKEND</text>
+      <text x="320" y="276" fill="#f3eef8" font-size="12" font-weight="600" font-family="'Onest', sans-serif" text-anchor="middle">Next.js 16</text>
+      <text x="320" y="292" fill="#bdb3cb" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">SSR · actions · /api</text>
 
       <!-- Node: Payments (external) -->
-      <rect x="232" y="96" width="176" height="64" rx="6" fill="#f5f5f5"/>
-      <rect x="232" y="96" width="176" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
-      <rect x="240" y="104" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
-      <text x="254" y="113" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
-      <text x="320" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Payments</text>
-      <text x="320" y="148" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">CCBill</text>
+      <rect x="232" y="96" width="176" height="64" rx="6" fill="#17121f"/>
+      <rect x="232" y="96" width="176" height="64" rx="6" fill="rgba(243,238,248,0.03)" stroke="rgba(243,238,248,0.30)" stroke-width="1"/>
+      <rect x="240" y="104" width="28" height="12" rx="2" fill="transparent" stroke="rgba(243,238,248,0.22)" stroke-width="0.8"/>
+      <text x="254" y="113" fill="#958aa6" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+      <text x="320" y="132" fill="#f3eef8" font-size="12" font-weight="600" font-family="'Onest', sans-serif" text-anchor="middle">Payments</text>
+      <text x="320" y="148" fill="#bdb3cb" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">CCBill</text>
 
       <!-- Node: Object storage (store) -->
-      <rect x="232" y="400" width="176" height="64" rx="6" fill="#f5f5f5"/>
-      <rect x="232" y="400" width="176" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
-      <rect x="240" y="408" width="24" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
-      <text x="252" y="417" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">S3</text>
-      <text x="320" y="436" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Object storage</text>
-      <text x="320" y="452" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">R2 / B2 · private</text>
+      <rect x="232" y="400" width="176" height="64" rx="6" fill="#17121f"/>
+      <rect x="232" y="400" width="176" height="64" rx="6" fill="rgba(243,238,248,0.05)" stroke="#bdb3cb" stroke-width="1"/>
+      <rect x="240" y="408" width="24" height="12" rx="2" fill="transparent" stroke="rgba(189,179,203,0.50)" stroke-width="0.8"/>
+      <text x="252" y="417" fill="#bdb3cb" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">S3</text>
+      <text x="320" y="436" fill="#f3eef8" font-size="12" font-weight="600" font-family="'Onest', sans-serif" text-anchor="middle">Object storage</text>
+      <text x="320" y="452" fill="#bdb3cb" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">R2 / B2 · private</text>
 
       <!-- Node: Realtime (service) -->
-      <rect x="532" y="128" width="176" height="64" rx="6" fill="#f5f5f5"/>
-      <rect x="532" y="128" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-      <rect x="540" y="136" width="24" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-      <text x="552" y="145" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WS</text>
-      <text x="620" y="164" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Realtime</text>
-      <text x="620" y="180" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chat · presence</text>
+      <rect x="532" y="128" width="176" height="64" rx="6" fill="#17121f"/>
+      <rect x="532" y="128" width="176" height="64" rx="6" fill="#1f1929" stroke="#f3eef8" stroke-width="1"/>
+      <rect x="540" y="136" width="24" height="12" rx="2" fill="transparent" stroke="rgba(243,238,248,0.40)" stroke-width="0.8"/>
+      <text x="552" y="145" fill="#f3eef8" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WS</text>
+      <text x="620" y="164" fill="#f3eef8" font-size="12" font-weight="600" font-family="'Onest', sans-serif" text-anchor="middle">Realtime</text>
+      <text x="620" y="180" fill="#bdb3cb" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chat · presence</text>
 
       <!-- Node: Auth (service) -->
-      <rect x="532" y="240" width="176" height="64" rx="6" fill="#f5f5f5"/>
-      <rect x="532" y="240" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-      <rect x="540" y="248" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
-      <text x="556" y="257" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AUTH</text>
-      <text x="620" y="276" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Auth</text>
-      <text x="620" y="292" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">sessions · email</text>
+      <rect x="532" y="240" width="176" height="64" rx="6" fill="#17121f"/>
+      <rect x="532" y="240" width="176" height="64" rx="6" fill="#1f1929" stroke="#f3eef8" stroke-width="1"/>
+      <rect x="540" y="248" width="32" height="12" rx="2" fill="transparent" stroke="rgba(243,238,248,0.40)" stroke-width="0.8"/>
+      <text x="556" y="257" fill="#f3eef8" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AUTH</text>
+      <text x="620" y="276" fill="#f3eef8" font-size="12" font-weight="600" font-family="'Onest', sans-serif" text-anchor="middle">Auth</text>
+      <text x="620" y="292" fill="#bdb3cb" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">sessions · email</text>
 
       <!-- Node: Postgres (store) -->
-      <rect x="532" y="352" width="176" height="64" rx="6" fill="#f5f5f5"/>
-      <rect x="532" y="352" width="176" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
-      <rect x="540" y="360" width="24" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
-      <text x="552" y="369" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
-      <text x="620" y="388" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Postgres</text>
-      <text x="620" y="404" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">RLS · migrations</text>
+      <rect x="532" y="352" width="176" height="64" rx="6" fill="#17121f"/>
+      <rect x="532" y="352" width="176" height="64" rx="6" fill="rgba(243,238,248,0.05)" stroke="#bdb3cb" stroke-width="1"/>
+      <rect x="540" y="360" width="24" height="12" rx="2" fill="transparent" stroke="rgba(189,179,203,0.50)" stroke-width="0.8"/>
+      <text x="552" y="369" fill="#bdb3cb" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+      <text x="620" y="388" fill="#f3eef8" font-size="12" font-weight="600" font-family="'Onest', sans-serif" text-anchor="middle">Postgres</text>
+      <text x="620" y="404" fill="#bdb3cb" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">RLS · migrations</text>
 
       <!-- Legend strip -->
-      <line x1="40" y1="480" x2="760" y2="480" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
-      <text x="40" y="496" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+      <line x1="40" y1="480" x2="760" y2="480" stroke="rgba(243,238,248,0.10)" stroke-width="0.8"/>
+      <text x="40" y="496" fill="#bdb3cb" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
 
-      <rect x="40" y="508" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
-      <text x="60" y="516" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">App</text>
-      <rect x="96" y="508" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-      <text x="116" y="516" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Service</text>
-      <rect x="168" y="508" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
-      <text x="188" y="516" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Store</text>
-      <rect x="232" y="508" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
-      <text x="252" y="516" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">External</text>
-      <rect x="308" y="508" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
-      <text x="328" y="516" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">User</text>
+      <rect x="40" y="508" width="14" height="10" rx="2" fill="rgba(196,161,255,0.12)" stroke="#c4a1ff" stroke-width="1"/>
+      <text x="60" y="516" fill="#bdb3cb" font-size="8.5" font-family="'Onest', sans-serif">Backend</text>
+      <rect x="96" y="508" width="14" height="10" rx="2" fill="#1f1929" stroke="#f3eef8" stroke-width="1"/>
+      <text x="116" y="516" fill="#bdb3cb" font-size="8.5" font-family="'Onest', sans-serif">Service</text>
+      <rect x="168" y="508" width="14" height="10" rx="2" fill="rgba(243,238,248,0.05)" stroke="#bdb3cb" stroke-width="1"/>
+      <text x="188" y="516" fill="#bdb3cb" font-size="8.5" font-family="'Onest', sans-serif">Store</text>
+      <rect x="232" y="508" width="14" height="10" rx="2" fill="rgba(243,238,248,0.03)" stroke="rgba(243,238,248,0.30)" stroke-width="1"/>
+      <text x="252" y="516" fill="#bdb3cb" font-size="8.5" font-family="'Onest', sans-serif">External</text>
+      <rect x="308" y="508" width="14" height="10" rx="2" fill="rgba(189,179,203,0.10)" stroke="#958aa6" stroke-width="1"/>
+      <text x="328" y="516" fill="#bdb3cb" font-size="8.5" font-family="'Onest', sans-serif">Frontend</text>
 
-      <line x1="380" y1="514" x2="408" y2="514" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
-      <text x="416" y="516" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Primary flow</text>
-      <line x1="488" y1="514" x2="516" y2="514" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
-      <text x="524" y="516" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">HTTP call</text>
-      <line x1="580" y1="514" x2="608" y2="514" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
-      <text x="616" y="516" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Internal</text>
-      <line x1="664" y1="514" x2="692" y2="514" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
-      <text x="700" y="516" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Async</text>
+      <line x1="380" y1="514" x2="408" y2="514" stroke="#c4a1ff" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <text x="416" y="516" fill="#bdb3cb" font-size="8.5" font-family="'Onest', sans-serif">Primary flow</text>
+      <line x1="488" y1="514" x2="516" y2="514" stroke="#7ee2b0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+      <text x="524" y="516" fill="#bdb3cb" font-size="8.5" font-family="'Onest', sans-serif">HTTP call</text>
+      <line x1="580" y1="514" x2="608" y2="514" stroke="#bdb3cb" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <text x="616" y="516" fill="#bdb3cb" font-size="8.5" font-family="'Onest', sans-serif">Internal</text>
+      <line x1="664" y1="514" x2="692" y2="514" stroke="#bdb3cb" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+      <text x="700" y="516" fill="#bdb3cb" font-size="8.5" font-family="'Onest', sans-serif">Async</text>
     </svg>
     </div>
   </div>
