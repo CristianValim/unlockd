@@ -3,21 +3,27 @@ import { Users } from "lucide-react";
 import { PostCard } from "@/components/feed/PostCard";
 import { OnlineStrip } from "@/components/feed/OnlineNow";
 import { Composer } from "@/components/feed/Composer";
-import { getBlockedHandles, getFeed, getFollowingFeed, getOnlineCreators, getSavedIds, getViewer } from "@/lib/data";
+import { FeedAside, suggestionsFrom } from "@/components/feed/FeedAside";
+import { getBlockedHandles, getFeed, getOnlineCreators, getSavedIds, getViewer } from "@/lib/data";
+import { readPref } from "@/lib/data/prefs";
 
-/** One centred column, Instagram-style: who's online across the top, then large posts. */
+/** Instagram-style: who's online across the top, large posts in one column, suggestions beside it on wide screens. */
 export default async function Home({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;
   const viewer = await getViewer();
   const following = viewer.signedIn && tab === "following";
-  const [posts, online, savedIds, hidden] = await Promise.all([
-    following ? getFollowingFeed() : getFeed(),
+  const [all, followingHandles, online, savedIds, hidden] = await Promise.all([
+    getFeed(),
+    readPref("following"),
     getOnlineCreators(),
     viewer.signedIn ? getSavedIds() : Promise.resolve([] as string[]),
     getBlockedHandles(),
   ]);
+  const posts = following ? all.filter((p) => followingHandles.includes(p.author.handle)) : all;
+  const suggestions = suggestionsFrom(all, { following: followingHandles, hidden, selfId: viewer.userId ?? null });
 
   return (
+    <div className="home">
     <div className="page feed-page">
       <h1 className="sr-only">Home feed</h1>
       <OnlineStrip people={online} hidden={hidden} selfId={viewer.userId} />
@@ -53,6 +59,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
           ))}
         </div>
       )}
+    </div>
+    <FeedAside packs={suggestions.packs} creators={suggestions.creators} signedIn={viewer.signedIn} />
     </div>
   );
 }

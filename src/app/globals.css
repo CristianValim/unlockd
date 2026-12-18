@@ -311,6 +311,49 @@ form { margin: 0; }
 .guest h2 { margin: 0 0 0.2rem; font-size: 1rem; }
 .guest p { margin: 0; color: var(--text-2); font-size: 0.875rem; }
 
+/* Suggestions beside the feed: wide screens only, quiet text on the ground, no boxes. */
+.feed-aside { display: none; }
+@media (min-width: 1200px) {
+  .home { display: grid; grid-template-columns: minmax(0, 38rem) 19rem; gap: 3.5rem; justify-content: center; padding: 0 1.5rem; }
+  .home > .feed-page { margin: 0; padding-inline: 0; width: 100%; }
+  .feed-aside {
+    display: grid; align-content: start; gap: 2rem; position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; scrollbar-width: none;
+    padding: 1.75rem 0 2rem;
+  }
+}
+.aside-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.aside-head h2 { margin: 0; font-size: 0.9375rem; font-weight: 650; }
+.aside-head a { font-size: 0.8125rem; font-weight: 600; color: var(--text-2); text-decoration: none; }
+.aside-head a:hover { color: var(--text); }
+.mini-packs, .mini-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.mini-pack { display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem; margin: 0 -0.4rem; border-radius: 14px; text-decoration: none; transition: background 160ms var(--ease); }
+.mini-pack:hover { background: rgba(255, 255, 255, 0.04); }
+.mini-pack:hover .price-btn { background: var(--lilac-hover); }
+.mini-pack .thumb {
+  flex: none; width: 3.5rem; height: 3.5rem; border-radius: 10px; overflow: hidden; display: block;
+  outline: 0.5px solid rgba(255, 255, 255, 0.08); outline-offset: -0.5px; box-shadow: 0 10px 22px -12px rgba(5, 2, 10, 0.9);
+}
+.mini-pack .thumb > *, .mini-pack .thumb .art { width: 100%; height: 100%; display: block; }
+.mini-pack .thumb .veil .lock { width: 1.75rem; height: 1.75rem; }
+.mini-pack .t, .mini-people .t { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+.mini-pack .t b, .mini-people .t b { font-weight: 650; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-pack .t span, .mini-people .t span { color: var(--text-3); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-pack .price-btn { min-height: 1.875rem; padding: 0 0.8rem; font-size: 0.75rem; }
+.mini-pack .thumb .tag { display: none; }
+/* Price buttons own the lilac fill here; follow is a quiet lilac word. */
+.mini-people button { background: transparent; color: var(--lilac); min-height: 2rem; padding: 0 0.6rem; }
+.mini-people button:hover { background: var(--lilac-wash); color: var(--lilac-hover); }
+.mini-people button.secondary { border-color: transparent; color: var(--text-3); }
+.mini-people button.secondary:hover { background: var(--surface-2); color: var(--text); }
+.mini-people li { display: flex; align-items: center; gap: 0.75rem; padding: 0.35rem 0; }
+.mini-people .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7rem; text-decoration: none; }
+.mini-people .who:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.aside-foot { border-top: 1px solid var(--line); padding-top: 1.25rem; color: var(--text-3); font-size: 0.75rem; }
+.aside-foot nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-bottom: 0.6rem; }
+.aside-foot a { color: var(--text-2); text-decoration: none; }
+.aside-foot a:hover { color: var(--text); text-decoration: underline; }
+.aside-foot p { margin: 0.2rem 0 0; }
+
 @media (max-width: 900px) {
   .feed-page { padding: 0.75rem 0 6.5rem; }
   .feed-page > :not(.feed):not(.stories), .feed .post > :not(.post-media) { margin-inline: 1rem; }
