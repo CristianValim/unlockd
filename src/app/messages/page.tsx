@@ -1,38 +1,26 @@
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, MessagesSquare } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { Avatar } from "@/components/ui/Avatar";
-import { ChatRowContent } from "@/components/shell/InboxPopover";
-import { getConversations, getOnlineCreators } from "@/lib/data";
+import { getOnlineCreators } from "@/lib/data";
 
 export const metadata = { title: "Messages · Unlockd" };
 
+/** Right-hand side of the messages page when no chat is open (the chat list is in the layout). */
 export default async function MessagesPage() {
   await requireUser("/messages");
-  const [chats, online] = await Promise.all([getConversations(), getOnlineCreators()]);
+  const online = await getOnlineCreators();
 
   return (
-    <main style={{ maxWidth: "44rem" }}>
-      <div className="page-head"><h1>Messages</h1></div>
-      {chats.length > 0 ? (
-        <ul className="notif-list">
-          {chats.map((c) => (
-            <li key={c.id}>
-              <Link href={`/messages/${c.id}`} className="chat-row" data-unread={c.unread > 0}>
-                <ChatRowContent chat={c} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="empty">
-          <MessageCircle size={28} />
-          <h3>No conversations yet</h3>
-          <p>Start a chat from anyone&apos;s profile, or with a creator who&apos;s online now.</p>
-        </div>
-      )}
+    <main className="msgs-blank">
+      <div className="msgs-pick">
+        <MessagesSquare size={30} />
+        <h2>Pick a chat</h2>
+        <p>Choose someone on the left, or start a chat from anyone&apos;s profile.</p>
+      </div>
+
       {online.length > 0 && (
-        <>
+        <section className="msgs-online">
           <h2>Online now</h2>
           <ul className="notif-list">
             {online.map((p) => (
@@ -45,7 +33,7 @@ export default async function MessagesPage() {
               </li>
             ))}
           </ul>
-        </>
+        </section>
       )}
     </main>
   );

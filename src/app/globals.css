@@ -397,7 +397,7 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 .status.refunded { color: var(--danger); background: rgba(255, 152, 164, 0.1); }
 
 /* ---------- Chat ---------- */
-.chat-page { max-width: 44rem; display: grid; grid-template-rows: auto 1fr auto; min-height: calc(100dvh - 2rem); padding-bottom: 1.5rem; }
+.chat-page { max-width: 44rem; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: calc(100dvh - 2rem); padding-bottom: 1.5rem; }
 .chat-head { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .chat-head .who { display: grid; line-height: 1.25; text-decoration: none; }
 .chat-head .who span { color: var(--text-3); font-size: 0.8125rem; }
@@ -864,3 +864,28 @@ main.auth {
 .icon-btn.send:hover { background: var(--lilac-hover); color: var(--lilac-ink); }
 @media (max-width: 900px) { .chat-dock { display: none; } }
 @media (prefers-reduced-motion: reduce) { .chat-win, .inbox-pop { animation: none; } }
+
+/* ---------- Messages: chat list beside the open chat ---------- */
+.msgs { display: grid; grid-template-columns: 21rem minmax(0, 1fr); height: 100dvh; }
+.msgs-list { border-right: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem 0.5rem 1.5rem; }
+.msgs-list h1 { font-size: 1.375rem; margin: 0 0.65rem 0.9rem; }
+.msgs-list .inbox-list { padding: 0; }
+.msgs-list .chat-row[aria-current="page"] { background: var(--lilac-wash); }
+.msgs-main { min-width: 0; overflow-y: auto; }
+.msgs-main .chat-page { height: 100dvh; min-height: 0; padding-top: 1.25rem; }
+.msgs-main .chat-page .chat { max-height: none; }
+.msgs-blank { max-width: 34rem; }
+.msgs-pick { display: grid; justify-items: center; gap: 0.4rem; text-align: center; color: var(--text-2); padding: 18vh 1rem 2rem; }
+.msgs-pick svg { color: var(--lilac); }
+.msgs-pick h2 { margin: 0.35rem 0 0; color: var(--text); }
+.msgs-pick p { margin: 0; max-width: 32ch; }
+@media (max-width: 1100px) { .msgs { grid-template-columns: 18rem minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .msgs { display: block; height: auto; }
+  .msgs-list { border-right: 0; padding: 1.25rem 0.5rem 0; overflow: visible; }
+  .msgs[data-index="false"] .msgs-list { display: none; }
+  .msgs[data-index="true"] .msgs-pick { display: none; }
+  .msgs-main .chat-page { height: auto; min-height: calc(100dvh - 9rem); }
+  .msgs-blank { padding-top: 0.5rem; }
+}
+@media (min-width: 901px) { .msgs-main .chat-head > a.icon-btn:first-child { display: none; } }

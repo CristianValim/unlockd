@@ -197,6 +197,8 @@ export const sample = {
   posts,
   notifications,
   earnings,
+  /** Sample people who have a sample chat with the viewer. */
+  chatHandles: Object.keys(chats),
   chat(handle: string): ChatMessage[] {
     return chats[handle] ?? [];
   },

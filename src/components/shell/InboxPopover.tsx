@@ -302,7 +302,7 @@ export function ChatRowContent({ chat }: { chat: ConversationSummary }) {
       <span className="txt">
         <span className="line">
           <b>{chat.other.name}</b>
-          <time dateTime={chat.updatedAt}>{timeAgo(chat.updatedAt)}</time>
+          <time dateTime={chat.updatedAt} suppressHydrationWarning>{timeAgo(chat.updatedAt)}</time>
         </span>
         <span className="line">
           <span className="snippet">{last ? `${last.mine ? "You: " : ""}${last.body}` : "No messages yet"}</span>

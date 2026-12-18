@@ -370,6 +370,21 @@ type LastMessageRow = { conversation_id: string; sender_id: string; body: string
 export async function getConversations(): Promise<ConversationSummary[]> {
   const c = await ctx();
   if (!c?.user) return [];
+  const blockedHandles = await readPref("blocked");
+  // Sample chats (dev data) open as preview chats: their id is "sample:<handle>".
+  const sampleChats: ConversationSummary[] = samples.people
+    .filter((p) => sample.chatHandles.includes(p.handle) && !blockedHandles.includes(p.handle))
+    .map((p) => {
+      const msgs = sample.chat(p.handle);
+      const m = msgs[msgs.length - 1];
+      return {
+        id: `sample:${p.handle}`,
+        other: p,
+        lastMessage: m ? { body: m.body, mine: m.mine, createdAt: m.createdAt } : null,
+        unread: 0,
+        updatedAt: m?.createdAt ?? new Date(0).toISOString(),
+      };
+    });
   const me = c.user.id;
   const { data: convs } = await c.supabase
     .from("conversations")
@@ -378,7 +393,7 @@ export async function getConversations(): Promise<ConversationSummary[]> {
     .order("created_at", { ascending: false })
     .limit(100)
     .returns<ConversationRow[]>();
-  if (!convs?.length) return [];
+  if (!convs?.length) return sampleChats;
   const ids = convs.map((v) => v.id);
   const [{ data: recent }, { data: reads }, who, blocked] = await Promise.all([
     c.supabase
@@ -390,7 +405,7 @@ export async function getConversations(): Promise<ConversationSummary[]> {
       .returns<LastMessageRow[]>(),
     c.supabase.from("conversation_reads").select("conversation_id, last_read_at").eq("user_id", me),
     people(convs.map((v) => (v.user_a === me ? v.user_b : v.user_a))),
-    readPref("blocked"),
+    Promise.resolve(blockedHandles),
   ]);
   const readAt = new Map((reads ?? []).map((r) => [r.conversation_id as string, r.last_read_at as string]));
   const last = new Map<string, LastMessageRow>();
@@ -400,7 +415,7 @@ export async function getConversations(): Promise<ConversationSummary[]> {
     const seen = readAt.get(m.conversation_id);
     if (m.sender_id !== me && (!seen || m.created_at > seen)) unread.set(m.conversation_id, (unread.get(m.conversation_id) ?? 0) + 1);
   }
-  return convs
+  const real = convs
     .flatMap((v): ConversationSummary[] => {
       const other = who.get(v.user_a === me ? v.user_b : v.user_a);
       if (!other || blocked.includes(other.handle)) return [];
@@ -412,8 +427,8 @@ export async function getConversations(): Promise<ConversationSummary[]> {
         unread: unread.get(v.id) ?? 0,
         updatedAt: m?.created_at ?? v.created_at,
       }];
-    })
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    });
+  return [...real, ...sampleChats].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export async function getEarnings(): Promise<Earnings> {
