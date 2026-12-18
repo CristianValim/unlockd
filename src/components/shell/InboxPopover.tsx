@@ -248,8 +248,9 @@ function MessagesPanel({ onDone }: { onDone: () => void }) {
   const dock = useChatDock();
 
   // Reload when a message arrives while the popover is open.
+  // Chats opened but never written in stay out of the list.
   useEffect(() => {
-    loadConversations().then(setChats, () => setChats([]));
+    loadConversations().then((all) => setChats(all.filter((c) => c.lastMessage)), () => setChats([]));
   }, [unreadCount]);
 
   return (

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, Clock, Images, ShieldAlert, ShieldCheck, Store } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Clock, Eye, Images, ShieldAlert, ShieldCheck, Store } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { hueFor } from "@/lib/hue";
 import { signOut } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/ui/Avatar";
-import { verifyAge } from "./actions";
+import { setReadReceipts, verifyAge } from "./actions";
 import { ProfileForm } from "./AccountForms";
 
 export const metadata = { title: "Account · Unlockd" };
@@ -13,11 +13,13 @@ type Params = { age?: string; studio?: string };
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<Params> }) {
   const { supabase, user, profile } = await requireUser("/account");
-  const [{ data: me }, { data: workspace }, { count: drafts }] = await Promise.all([
+  const [{ data: me }, { data: workspace }, { count: drafts }, { data: prefs }] = await Promise.all([
     supabase.from("public_profiles").select("handle").eq("id", user.id).maybeSingle(),
     supabase.from("creators").select("kyc_status").eq("id", user.id).maybeSingle(),
     supabase.from("packs").select("id", { count: "exact", head: true }).eq("creator_id", user.id).eq("status", "draft"),
+    supabase.from("profiles").select("read_receipts").eq("id", user.id).maybeSingle(),
   ]);
+  const readReceipts = prefs?.read_receipts ?? true;
   const { age, studio } = await searchParams;
   const handle = (me?.handle as string | undefined) ?? "";
   const name = profile.display_name || handle || "Your account";
@@ -154,6 +156,30 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           {studio === "unavailable" && (
             <p className="error acct-note" role="alert">The studio couldn&apos;t open. Please try again in a moment.</p>
           )}
+        </div>
+      </section>
+
+      <section className="acct-group" aria-labelledby="privacy-h">
+        <div className="acct-intro">
+          <h2 id="privacy-h">Privacy</h2>
+          <p>Choose whether people can tell when you&apos;ve read their messages.</p>
+        </div>
+        <div className="acct-card acct-row">
+          <div className="acct-status">
+            <Eye size={20} aria-hidden="true" />
+            <div>
+              <b>Read receipts {readReceipts ? "on" : "off"}</b>
+              <span>
+                {readReceipts
+                  ? "People see “Seen” under their message once you've read it, and you see it under yours."
+                  : "Nobody sees when you've read their messages, and you don't see when they've read yours."}
+              </span>
+            </div>
+          </div>
+          <form action={setReadReceipts}>
+            <input type="hidden" name="on" value={readReceipts ? "0" : "1"} />
+            <button type="submit" className="secondary small">{readReceipts ? "Turn off" : "Turn on"}</button>
+          </form>
         </div>
       </section>
 

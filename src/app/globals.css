@@ -400,7 +400,7 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 .chat-page { max-width: 44rem; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: calc(100dvh - 2rem); padding-bottom: 1.5rem; }
 .chat-head { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .chat-head .who { display: grid; line-height: 1.25; text-decoration: none; }
-.chat-head .who span { color: var(--text-3); font-size: 0.8125rem; }
+.chat-head .who-text > span { color: var(--text-3); font-size: 0.8125rem; }
 .chat-head .end { margin-left: auto; }
 .chat { display: grid; gap: 0.4rem; align-content: end; overflow-y: auto; padding: 1rem 0; max-height: 65vh; }
 .bubble { max-width: 75%; padding: 0.55rem 0.85rem; border-radius: 18px 18px 18px 6px; background: var(--surface-2); white-space: pre-wrap; overflow-wrap: anywhere; justify-self: start; }
@@ -985,4 +985,53 @@ main.auth {
   .msgs[data-index="false"] .chat-head { padding-bottom: 0.6rem; }
   .msgs[data-index="false"] .chat { max-height: none; overscroll-behavior: contain; }
   .ctx-item b { max-width: 9rem; }
+}
+
+/* ---------- Messages: fixes from the Dec 18 critique ---------- */
+/* The open chat fills the space beside the list instead of floating in the middle; bubbles keep a readable measure. */
+.msgs-main .chat-page { max-width: none; margin: 0; padding-inline: clamp(1.25rem, 3vw, 2.5rem); }
+.msgs-main .chat-page .bubble { max-width: min(75%, 38rem); }
+.msgs-blank { margin: 0; padding-inline: clamp(1.25rem, 3vw, 2.5rem); max-width: 40rem; }
+
+/* Header: avatar and name are one link to the profile. */
+.chat-head .who { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.chat-head .who-text { display: grid; min-width: 0; }
+.chat-head .who-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-head .who .online-now { color: var(--ok); font-size: inherit; }
+.back-msgs { position: relative; }
+.back-msgs .count {
+  position: absolute; top: -0.15rem; right: -0.35rem; min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
+  background: var(--lilac); color: var(--lilac-ink); font-size: 0.6875rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* Purchase strip: "+N more" opens the rest; offers chip for buyers who haven't bought yet. */
+button.ctx-more {
+  min-height: 0; padding: 0.25rem 0.5rem; border: 0; background: none; color: var(--text-2); font-size: inherit; font-weight: 600;
+  border-radius: 999px; cursor: pointer;
+}
+button.ctx-more:hover { color: var(--text); background: var(--surface); }
+.ctx-offers { align-items: center; color: var(--text); }
+.ctx-offers svg { color: var(--lilac); flex: none; }
+
+/* Order rows reached from a chat chip */
+.order:target { border-color: var(--lilac-line); background: var(--lilac-wash); scroll-margin-top: 1.5rem; }
+
+/* Messages index: chats waiting on a reply */
+.msgs-waiting { padding-top: 1.5rem; }
+.msgs-waiting h2 { display: flex; align-items: baseline; gap: 0.5rem; margin: 0 0 0.75rem; }
+.msgs-waiting h2 .num { color: var(--text-3); font-weight: 600; font-variant-numeric: tabular-nums; }
+.msgs-waiting .inbox-list { padding: 0; }
+.msgs-waiting-more { margin: 0.5rem 0 0; color: var(--text-3); font-size: 0.8125rem; }
+
+@media (max-width: 900px) {
+  /* On phones the list is right above, so the waiting section would repeat it. */
+  .msgs[data-index="true"] .msgs-waiting { display: none; }
+  .msgs-main .chat-page { padding-inline: 1rem; }
+  /* Purchase strip: one row that scrolls sideways instead of wrapping into several. */
+  .chat-context, .ctx-group, .chat-context ul { flex-wrap: nowrap; }
+  .chat-context { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin-inline: -1rem; padding-inline: 1rem; }
+  .chat-context::-webkit-scrollbar { display: none; }
+  .ctx-group, .chat-context ul { flex: none; }
+  .ctx-label, .ctx-none { white-space: nowrap; }
 }

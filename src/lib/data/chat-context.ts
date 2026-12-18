@@ -29,6 +29,8 @@ export type ChatContext = {
   bought: ChatContextItem[];
   /** I sell on Unlockd, so "hasn't bought from you" is worth saying. */
   meIsCreator: boolean;
+  /** They sell on Unlockd, so a buyer can be pointed to their packs and services. */
+  otherIsCreator: boolean;
 };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -49,7 +51,8 @@ function describe(r: Row, mine: boolean): ChatContextItem {
     key: r.id,
     title: s.title,
     detail: r.delivered_at ? `Delivered ${day(r.delivered_at)}` : "Order in progress",
-    href: mine ? "/library" : "/studio",
+    // Straight to this order: the buyer's library row, or the creator's open order (delivered ones leave the studio list).
+    href: mine ? `/library#order-${r.id}` : r.delivered_at ? `/studio/services/${s.id}` : `/studio#order-${r.id}`,
     tone: r.delivered_at ? "ok" : "wait",
   };
 }
@@ -66,7 +69,7 @@ function latestPerItem(rows: Row[]): Row[] {
 }
 
 export async function getChatContext(supabase: SupabaseClient, me: string, other: string): Promise<ChatContext> {
-  const [{ data }, { data: creator }] = await Promise.all([
+  const [{ data }, { data: creators }] = await Promise.all([
     supabase
       .from("purchases")
       .select("id, buyer_id, status, access_expires_at, delivered_at, packs(id, title, creator_id), services(id, title, creator_id)")
@@ -75,13 +78,15 @@ export async function getChatContext(supabase: SupabaseClient, me: string, other
       .order("paid_at", { ascending: false })
       .limit(100)
       .returns<Row[]>(),
-    supabase.from("creators").select("id").eq("id", me).maybeSingle(),
+    supabase.from("public_profiles").select("id, is_creator").in("id", [me, other]),
   ]);
+  const isCreator = (id: string) => Boolean(creators?.find((p) => p.id === id)?.is_creator);
   const rows = (data ?? []).filter((r) => r.packs || r.services);
   const creatorOf = (r: Row) => (r.packs ?? r.services)!.creator_id;
   return {
     sold: latestPerItem(rows.filter((r) => r.buyer_id === other && creatorOf(r) === me)).map((r) => describe(r, false)),
     bought: latestPerItem(rows.filter((r) => r.buyer_id === me && creatorOf(r) === other)).map((r) => describe(r, true)),
-    meIsCreator: Boolean(creator),
+    meIsCreator: isCreator(me),
+    otherIsCreator: isCreator(other),
   };
 }

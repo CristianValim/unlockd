@@ -33,6 +33,13 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   return { message: "Profile saved" };
 }
 
+/** Read receipts work both ways: with them off you don't show "Seen" and don't see it either. */
+export async function setReadReceipts(formData: FormData) {
+  const { supabase, user } = await requireUser("/account");
+  await supabase.from("profiles").update({ read_receipts: formData.get("on") === "1" }).eq("id", user.id);
+  revalidatePath("/account");
+}
+
 export async function verifyAge() {
   const { user } = await requireUser("/account");
   let target: string;

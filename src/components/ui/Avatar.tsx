@@ -14,11 +14,14 @@ export function Avatar({
   size = 2.5,
   link = false,
   showPresence = true,
+  decorative = false,
 }: {
   person: Pick<ProfileSummary, "name" | "hue" | "online" | "handle"> & { id?: string };
   size?: number;
   link?: boolean;
   showPresence?: boolean;
+  /** Next to the person's name already, so screen readers skip it. */
+  decorative?: boolean;
 }) {
   const { ids } = usePresence();
   const online = person.online || (!!person.id && ids.has(person.id));
@@ -34,6 +37,13 @@ export function Avatar({
       <Link href={`/u/${person.handle}`} className="avatar" style={style} aria-label={person.name}>
         {inner}
       </Link>
+    );
+  }
+  if (decorative) {
+    return (
+      <span className="avatar" style={style} aria-hidden="true">
+        {inner}
+      </span>
     );
   }
   return (

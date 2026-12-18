@@ -12,6 +12,7 @@ import { sample } from "@/lib/data/mock";
 import { BuyBox } from "@/components/product/BuyBox";
 import { Cover } from "@/components/product/Cover";
 import { CreatorChip } from "@/components/product/CreatorChip";
+import { StartChatButton } from "@/components/chat/StartChatButton";
 
 export const metadata: Metadata = { title: "Service · Unlockd" };
 
@@ -25,7 +26,7 @@ type ServiceView = {
   pos?: string;
   status: string;
   thumb: string | null;
-  creator: { handle: string; name: string | null; online: boolean };
+  creator: { id?: string; handle: string; name: string | null; online: boolean };
   sample: boolean;
 };
 
@@ -57,7 +58,7 @@ async function load(serviceId: string): Promise<ServiceView | null> {
   const handle = (s.creators as unknown as { handle: string } | null)?.handle ?? "creator";
   return {
     id: s.id, title: s.title, description: s.description, priceCents: s.price_cents, currency: s.currency, delivery: s.delivery,
-    status: s.status, thumb, pos: focusPos(s.thumb_x, s.thumb_y), creator: { handle, name: who?.display_name ?? null, online: false }, sample: false,
+    status: s.status, thumb, pos: focusPos(s.thumb_x, s.thumb_y), creator: { id: s.creator_id, handle, name: who?.display_name ?? null, online: false }, sample: false,
   };
 }
 
@@ -106,6 +107,11 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
           <Link href="/account" className="button" style={{ width: "100%" }}>Verify your age to order</Link>
         ) : (
           <BuyBox item={{ kind: "service", id: service.id }} consentText={CONSENT_TEXTS.service_performance_waiver.text} priceLabel={price} askForNote />
+        )}
+        {!own && profile && !service.sample && service.status === "published" && service.creator.id && (
+          <StartChatButton userId={service.creator.id} handle={service.creator.handle} serviceId={service.id} className="secondary" style={{ width: "100%" }}>
+            <MessageCircle size={16} /> Ask about it
+          </StartChatButton>
         )}
         <p className="trust"><ShieldCheck size={15} /> Creators are ID-verified before they can sell.</p>
       </aside>

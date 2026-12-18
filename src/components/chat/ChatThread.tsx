@@ -9,7 +9,7 @@ import { announceSent } from "./events";
 import { Composer } from "./Composer";
 import { DaySeparated } from "./DaySeparated";
 
-export type Message = { id: string; sender_id: string; body: string; created_at: string };
+export type Message = { id: string; sender_id: string; body: string; created_at: string; client_key?: string | null };
 
 /** A message shown before the server confirms it: sending, or failed with the reason and a way to retry. */
 type Pending = { key: string; body: string; createdAt: string; failed: string | null };
@@ -32,6 +32,7 @@ export function ChatThread({
   initial,
   canSend,
   blockedHandle,
+  draft: startDraft = "",
   compact = false,
   autoFocus = false,
 }: {
@@ -43,14 +44,18 @@ export function ChatThread({
   canSend: boolean;
   /** Set when the signed-in person blocked the other one: the closed chat then offers Unblock. */
   blockedHandle?: string;
+  /** Text to start the message box with, such as a question about a service. */
+  draft?: string;
   /** Mini chat window in the corner. */
   compact?: boolean;
   autoFocus?: boolean;
 }) {
   const [messages, setMessages] = useState(initial);
   const [pending, setPending] = useState<Pending[]>([]);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(startDraft);
   const [heard, setHeard] = useState("");
+  // When the other person last read this chat; null while unknown or when either of you has read receipts off.
+  const [seenAt, setSeenAt] = useState<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const supabase = useRef(createClient()).current;
   const { refresh } = useUnread();
@@ -62,6 +67,29 @@ export function ChatThread({
     void supabase.rpc("mark_conversation_read", { p_conversation: conversationId }).then(() => refresh());
   }, [supabase, conversationId, lastIncoming, refresh]);
 
+  // "Seen": asked on open, when they reply, and every 20 seconds while this tab is visible.
+  const lastMine = [...messages].reverse().find((m) => m.sender_id === userId);
+  const lastMineId = lastMine?.id;
+  useEffect(() => {
+    if (!lastMineId) return;
+    let live = true;
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      void supabase.rpc("conversation_seen_at", { p_conversation: conversationId }).then(({ data }) => {
+        if (live) setSeenAt((data as string | null) ?? null);
+      });
+    };
+    check();
+    const t = setInterval(check, 20_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      live = false;
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [supabase, conversationId, lastMineId, lastIncoming]);
+  const seenId = lastMine && seenAt && Date.parse(seenAt) >= Date.parse(lastMine.created_at) ? lastMine.id : null;
+
   useEffect(() => {
     const channel = supabase
       .channel(`conversation:${conversationId}`)
@@ -72,10 +100,7 @@ export function ChatThread({
           const m = payload.new as Message;
           if (m.sender_id === userId) {
             // Our own message can arrive here before the insert returns: drop its "Sending…" copy.
-            setPending((prev) => {
-              const i = prev.findIndex((p) => !p.failed && p.body === m.body);
-              return i === -1 ? prev : [...prev.slice(0, i), ...prev.slice(i + 1)];
-            });
+            if (m.client_key) setPending((prev) => prev.filter((p) => p.key !== m.client_key));
           } else {
             setHeard(`${otherName}: ${m.body}`);
           }
@@ -97,8 +122,8 @@ export function ChatThread({
     setPending((prev) => prev.map((x) => (x.key === p.key ? { ...x, failed: null } : x)));
     const { data, error } = await supabase
       .from("messages")
-      .insert({ conversation_id: conversationId, sender_id: userId, body: p.body })
-      .select("id, sender_id, body, created_at")
+      .insert({ conversation_id: conversationId, sender_id: userId, body: p.body, client_key: p.key })
+      .select("id, sender_id, body, created_at, client_key")
       .single<Message>();
     if (error || !data) {
       setPending((prev) => prev.map((x) => (x.key === p.key ? { ...x, failed: reasonFor(error) } : x)));
@@ -141,7 +166,10 @@ export function ChatThread({
                 <div className={`bubble ${mine ? "mine" : ""}`}>
                   <span className="sr-only">{mine ? "You" : otherName}: </span>
                   {i.m.body}
-                  <time dateTime={i.m.created_at} suppressHydrationWarning>{clockTime(i.m.created_at)}</time>
+                  <time dateTime={i.m.created_at} suppressHydrationWarning>
+                    {clockTime(i.m.created_at)}
+                    {i.m.id === seenId && " · Seen"}
+                  </time>
                 </div>
               );
             }

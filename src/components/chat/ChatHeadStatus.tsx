@@ -2,8 +2,13 @@
 
 import { usePresence } from "@/components/presence/PresenceProvider";
 
-/** Under the name in a chat header: "Online now" while they have Unlockd open, otherwise their @handle. */
-export function ChatHeadStatus({ id, handle }: { id: string; handle: string }) {
+/** Under the name in a chat header: always their @handle, with "Online now" added while they have Unlockd open. */
+export function ChatHeadStatus({ id, handle, online = false }: { id: string; handle: string; online?: boolean }) {
   const { ids } = usePresence();
-  return <span>{ids.has(id) ? "Online now" : `@${handle}`}</span>;
+  return (
+    <span>
+      @{handle}
+      {(online || ids.has(id)) && <> · <span className="online-now">Online now</span></>}
+    </span>
+  );
 }

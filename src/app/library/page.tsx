@@ -111,7 +111,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                 : delivered ? { text: `Delivered ${fmt(r.delivered_at!)}`, tone: "paid" }
                 : { text: "Waiting for delivery", tone: "pending" };
               return (
-                <li key={r.id} className="order">
+                <li key={r.id} id={`order-${r.id}`} className="order">
                   <span className="s-thumb">
                     {thumbs.get(r.id) ? (
                       // eslint-disable-next-line @next/next/no-img-element

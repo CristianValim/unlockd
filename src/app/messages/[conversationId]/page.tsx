@@ -1,18 +1,27 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { Avatar } from "@/components/ui/Avatar";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { hueFor, isBlocked } from "@/lib/data";
-import { getChatContext, type ChatContext, type ChatContextItem } from "@/lib/data/chat-context";
+import { getChatContext } from "@/lib/data/chat-context";
+import { formatPrice } from "@/lib/money";
 import { ChatThread, type Message } from "@/components/chat/ChatThread";
 import { ChatHeadStatus } from "@/components/chat/ChatHeadStatus";
+import { ContextStrip } from "@/components/chat/ContextStrip";
+import { BackToMessages } from "@/components/chat/BackToMessages";
 
 export const metadata = { title: "Conversation · Unlockd" };
 
-export default async function ConversationPage({ params }: { params: Promise<{ conversationId: string }> }) {
+export default async function ConversationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ conversationId: string }>;
+  searchParams: Promise<{ service?: string }>;
+}) {
   const { conversationId } = await params;
+  const { service: serviceId } = await searchParams;
   const { supabase, user } = await requireUser(`/messages/${conversationId}`);
 
   const { data: conversation } = await supabase
@@ -23,7 +32,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
   if (!conversation) notFound();
 
   const otherId = conversation.user_a === user.id ? conversation.user_b : conversation.user_a;
-  const [{ data: messages }, { data: other }, { data: blocked }, context] = await Promise.all([
+  const [{ data: messages }, { data: other }, { data: blocked }, context, { data: service }] = await Promise.all([
     supabase
       .from("messages")
       .select("id, sender_id, body, created_at")
@@ -34,64 +43,45 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
     supabase.from("public_profiles").select("display_name, handle").eq("id", otherId).maybeSingle(),
     supabase.rpc("is_blocked_between", { a: user.id, b: otherId }),
     getChatContext(supabase, user.id, otherId),
+    // "Ask about it" on a service page opens the chat with a question about that service ready to send.
+    serviceId
+      ? supabase.from("services").select("title, price_cents, currency").eq("id", serviceId).eq("creator_id", otherId).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
 
   const handle = other?.handle ?? "account";
   const name = other?.display_name || `@${handle}`;
   // A closed chat offers Unblock only to the person who blocked.
   const iBlocked = blocked ? await isBlocked(handle) : false;
+  const draft = service
+    ? `Hi ${name.split(" ")[0]}, I'd like to ask about "${service.title}" (${formatPrice(service.price_cents, service.currency)}).`
+    : undefined;
 
   return (
     <main className="chat-page">
       <header className="chat-head">
-        <Link href="/messages" className="button icon-btn" aria-label="Back to messages"><ArrowLeft size={20} /></Link>
-        <Avatar person={{ id: otherId, name, hue: hueFor(handle), online: false, handle }} link />
+        <BackToMessages />
         <Link href={`/u/${handle}`} className="who">
-          <b>{name}</b>
-          <ChatHeadStatus id={otherId} handle={handle} />
+          <Avatar person={{ id: otherId, name, hue: hueFor(handle), online: false, handle }} decorative />
+          <span className="who-text">
+            <b>{name}</b>
+            <ChatHeadStatus id={otherId} handle={handle} />
+          </span>
         </Link>
         <div className="end">
-          <MoreMenu handle={handle} name={name} path={`/u/${handle}`} label="Chat options" />
+          <MoreMenu handle={handle} name={name} path={`/u/${handle}`} label="Chat options" copyLabel="Copy profile link" />
         </div>
       </header>
-      <ContextStrip context={context} />
-      <ChatThread conversationId={conversation.id} userId={user.id} otherName={name} initial={messages ?? []} canSend={!blocked} blockedHandle={iBlocked ? handle : undefined} />
+      <ContextStrip context={context} handle={handle} />
+      <ChatThread
+        conversationId={conversation.id}
+        userId={user.id}
+        otherName={name}
+        initial={messages ?? []}
+        canSend={!blocked}
+        blockedHandle={iBlocked ? handle : undefined}
+        draft={draft}
+      />
     </main>
-  );
-}
-
-/** What the two of you have bought from each other, so neither has to look it up before replying. */
-function ContextStrip({ context }: { context: ChatContext }) {
-  const { sold, bought, meIsCreator } = context;
-  if (!sold.length && !bought.length && !meIsCreator) return null;
-  return (
-    <section className="chat-context" aria-label="Purchases between you">
-      {sold.length > 0 && <Group label="Bought from you" items={sold} />}
-      {bought.length > 0 && <Group label="You bought" items={bought} />}
-      {!sold.length && !bought.length && (
-        <p className="ctx-none"><ShoppingBag size={14} aria-hidden /> Hasn&apos;t bought from you yet</p>
-      )}
-    </section>
-  );
-}
-
-const SHOWN = 3;
-
-function Group({ label, items }: { label: string; items: ChatContextItem[] }) {
-  return (
-    <div className="ctx-group">
-      <span className="ctx-label"><ShoppingBag size={14} aria-hidden /> {label}</span>
-      <ul>
-        {items.slice(0, SHOWN).map((i) => (
-          <li key={i.key}>
-            <Link href={i.href} className="ctx-item" data-tone={i.tone || undefined}>
-              <b>{i.title}</b>
-              <span>{i.detail}</span>
-            </Link>
-          </li>
-        ))}
-        {items.length > SHOWN && <li className="ctx-more">+{items.length - SHOWN} more</li>}
-      </ul>
-    </div>
   );
 }

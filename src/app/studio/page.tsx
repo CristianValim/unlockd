@@ -94,7 +94,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
             {open.map((o) => {
               const buyer = o.buyer_id ? buyerOf.get(o.buyer_id) : undefined;
               return (
-                <li key={o.id} className="order">
+                <li key={o.id} id={`order-${o.id}`} className="order">
                   <div className="order-main">
                     <b>{o.services?.title}</b>
                     <span className="muted">

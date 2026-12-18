@@ -59,9 +59,11 @@ export function MessagesSplit({
   );
 
   const isOpen = (href: string) => pathname === href || opening === href;
-  const unreadCount = chats.filter((c) => c.unread > 0 && !isOpen(hrefFor(c.id))).length;
+  // A chat opened but never written in stays out of the list, unless it's the one on screen.
+  const listed = chats.filter((c) => c.lastMessage || isOpen(hrefFor(c.id)));
+  const unreadCount = listed.filter((c) => c.unread > 0 && !isOpen(hrefFor(c.id))).length;
   const q = query.trim().toLowerCase().replace(/^@+/, "");
-  const shown = chats.filter((c) => {
+  const shown = listed.filter((c) => {
     if (filter === "unread" && !(c.unread > 0 && !isOpen(hrefFor(c.id)))) return false;
     if (filter === "buyers" && !c.buyer) return false;
     return !q || c.other.handle.toLowerCase().includes(q) || c.other.name.toLowerCase().includes(q);
@@ -76,7 +78,7 @@ export function MessagesSplit({
     <div className="msgs" data-index={isIndex}>
       <aside className="msgs-list" aria-label="Chats">
         <h1>Messages</h1>
-        {chats.length === 0 ? (
+        {listed.length === 0 ? (
           <div className="inbox-empty">
             <MessageCircle size={24} />
             <b>No chats yet</b>

@@ -8,19 +8,24 @@ import { useChatDock } from "./ChatDock";
 /**
  * Finds or starts the chat with someone and opens it in a mini chat window.
  * Sample people (dev data) open their preview chat in the window instead.
+ * With a service, it opens the full chat with a question about that service ready to send.
  */
 export function StartChatButton({
   userId,
   handle,
   sample = false,
+  serviceId,
   className,
+  style,
   label,
   children,
 }: {
   userId: string;
   handle: string;
   sample?: boolean;
+  serviceId?: string;
   className?: string;
+  style?: React.CSSProperties;
   label?: string;
   children: React.ReactNode;
 }) {
@@ -32,6 +37,7 @@ export function StartChatButton({
     <button
       type="button"
       className={className}
+      style={style}
       aria-label={label}
       aria-busy={pending || undefined}
       disabled={pending}
@@ -42,7 +48,8 @@ export function StartChatButton({
             return;
           }
           const res = await openConversation(userId);
-          if ("id" in res) dock.open(res.id);
+          if ("id" in res && serviceId) router.push(`/messages/${res.id}?service=${serviceId}`);
+          else if ("id" in res) dock.open(res.id);
           else if (res.error === "auth") router.push(`/login?next=${encodeURIComponent(`/u/${handle}`)}`);
           else if (res.error !== "self") router.push(`/u/${handle}?error=${res.error}`);
         })

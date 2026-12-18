@@ -7,7 +7,20 @@ import { Ban, Flag, Link2, MoreHorizontal } from "lucide-react";
 import { toggleBlock } from "@/app/_actions/prefs";
 
 /** "…" menu for posts, profiles and chats: copy link, report, block. */
-export function MoreMenu({ handle, name, path, label = "More options" }: { handle: string; name: string; path: string; label?: string }) {
+export function MoreMenu({
+  handle,
+  name,
+  path,
+  label = "More options",
+  copyLabel = "Copy link",
+}: {
+  handle: string;
+  name: string;
+  path: string;
+  label?: string;
+  /** Says what the copied link points to when the menu sits on something else, such as a chat. */
+  copyLabel?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -53,7 +66,7 @@ export function MoreMenu({ handle, name, path, label = "More options" }: { handl
                   setTimeout(() => setOpen(false), 900);
                 }}
               >
-                <Link2 size={16} /> Copy link
+                <Link2 size={16} /> {copyLabel}
               </button>
               <Link href={reportHref} role="menuitem">
                 <Flag size={16} /> Report
