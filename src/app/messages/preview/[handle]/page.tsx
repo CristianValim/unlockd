@@ -39,7 +39,7 @@ export default async function PreviewChatPage({
           <MoreMenu handle={handle} name={chat.person.name} path={`/u/${handle}`} label="Chat options" />
         </div>
       </header>
-      <PreviewChat initial={chat.messages} name={chat.person.name.split(" ")[0]} draft={draft} />
+      <PreviewChat conversationId={`sample:${handle}`} initial={chat.messages} name={chat.person.name.split(" ")[0]} draft={draft} />
     </main>
   );
 }

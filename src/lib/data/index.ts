@@ -234,20 +234,51 @@ export async function isFollowing(handle: string): Promise<boolean> {
 
 export const exploreCategories = categories;
 
-export async function searchExplore(query: string, category?: string): Promise<{ creators: ProfileSummary[]; posts: Post[] }> {
-  const q = query.trim().toLowerCase();
+export async function searchExplore(
+  query: string,
+  category?: string,
+): Promise<{ creators: ProfileSummary[]; people: ProfileSummary[]; posts: Post[] }> {
+  // "@cris" and "cris" find the same account.
+  const q = query.trim().toLowerCase().replace(/^@+/, "");
   const matchesPerson = (p: ProfileSummary) =>
     (!q || p.handle.includes(q) || p.name.toLowerCase().includes(q) || p.tags.some((t) => t.toLowerCase().includes(q))) &&
     (!category || p.tags.includes(category));
-  const [real, blocked, feed] = await Promise.all([realCreators(q, category), readPref("blocked"), getFeed()]);
-  const creators = [...real, ...samples.people.filter((p) => p.kind === "creator" && matchesPerson(p))].filter(
-    (p) => !blocked.includes(p.handle),
-  );
+  const [real, members, blocked, feed] = await Promise.all([
+    realCreators(q, category),
+    // Members have no categories, so they only come up for a typed search.
+    q && !category ? realMembers(q) : Promise.resolve([] as ProfileSummary[]),
+    readPref("blocked"),
+    getFeed(),
+  ]);
+  const visible = (p: ProfileSummary) => !blocked.includes(p.handle);
+  const creators = [...real, ...samples.people.filter((p) => p.kind === "creator" && matchesPerson(p))].filter(visible);
+  const people = [...members, ...(q && !category ? samples.people.filter((p) => p.kind === "member" && matchesPerson(p)) : [])].filter(visible);
   // The results grid shows media, so only posts with media are listed.
   const posts = feed.filter(
     (p) => p.media.length > 0 && (matchesPerson(p.author) || (!!q && p.body.toLowerCase().includes(q))),
   );
-  return { creators, posts };
+  return { creators, people, posts };
+}
+
+/** Accounts that aren't creators whose handle or name matches, exact handle first. */
+async function realMembers(q: string): Promise<ProfileSummary[]> {
+  const c = await ctx();
+  if (!c) return [];
+  try {
+    // Commas and brackets would break the or() filter syntax; they never appear in a handle.
+    const like = `%${q.replace(/[,()"]/g, " ").replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+    const { data } = await c.supabase
+      .from("public_profiles")
+      .select("id")
+      .or(`handle.ilike.${like},display_name.ilike.${like}`)
+      .limit(30);
+    const who = await people((data ?? []).map((r) => r.id as string));
+    return [...who.values()]
+      .filter((p) => p.kind === "member" && p.id !== c.user?.id)
+      .sort((a, b) => Number(b.handle === q) - Number(a.handle === q) || a.handle.localeCompare(b.handle));
+  } catch {
+    return [];
+  }
 }
 
 /** Creators from Supabase whose handle, name or category matches. */
@@ -361,6 +392,7 @@ export async function clearNotifications(): Promise<boolean> {
 
 type ConversationRow = { id: string; user_a: string; user_b: string; created_at: string };
 type LastMessageRow = { conversation_id: string; sender_id: string; body: string; created_at: string };
+type SaleRow = { buyer_id: string; packs: { creator_id: string } | null; services: { creator_id: string } | null };
 
 /**
  * The signed-in person's chats, most recent activity first, with the last message and
@@ -395,7 +427,8 @@ export async function getConversations(): Promise<ConversationSummary[]> {
     .returns<ConversationRow[]>();
   if (!convs?.length) return sampleChats;
   const ids = convs.map((v) => v.id);
-  const [{ data: recent }, { data: reads }, who, blocked] = await Promise.all([
+  const otherIds = convs.map((v) => (v.user_a === me ? v.user_b : v.user_a));
+  const [{ data: recent }, { data: reads }, who, blocked, { data: sales }] = await Promise.all([
     c.supabase
       .from("messages")
       .select("conversation_id, sender_id, body, created_at")
@@ -404,9 +437,19 @@ export async function getConversations(): Promise<ConversationSummary[]> {
       .limit(1000)
       .returns<LastMessageRow[]>(),
     c.supabase.from("conversation_reads").select("conversation_id, last_read_at").eq("user_id", me),
-    people(convs.map((v) => (v.user_a === me ? v.user_b : v.user_a))),
+    people(otherIds),
     Promise.resolve(blockedHandles),
+    // Paid purchases of my packs and services by the people I chat with (RLS shows a creator only their own sales).
+    c.supabase
+      .from("purchases")
+      .select("buyer_id, packs(creator_id), services(creator_id)")
+      .in("buyer_id", otherIds)
+      .eq("status", "paid")
+      .returns<SaleRow[]>(),
   ]);
+  const buyers = new Set(
+    (sales ?? []).filter((s) => (s.packs?.creator_id ?? s.services?.creator_id) === me).map((s) => s.buyer_id),
+  );
   const readAt = new Map((reads ?? []).map((r) => [r.conversation_id as string, r.last_read_at as string]));
   const last = new Map<string, LastMessageRow>();
   const unread = new Map<string, number>();
@@ -426,6 +469,7 @@ export async function getConversations(): Promise<ConversationSummary[]> {
         lastMessage: m ? { body: m.body, mine: m.sender_id === me, createdAt: m.created_at } : null,
         unread: unread.get(v.id) ?? 0,
         updatedAt: m?.created_at ?? v.created_at,
+        buyer: buyers.has(v.user_a === me ? v.user_b : v.user_a),
       }];
     });
   return [...real, ...sampleChats].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -480,11 +524,13 @@ async function realProfile(handle: string): Promise<Profile | null> {
   const c = await ctx();
   if (!c) return null;
   try {
-    const { data: person } = await c.supabase
+    const { data: person, error } = await c.supabase
       .from("public_profiles")
       .select("id, display_name, handle, is_creator")
       .eq("handle", handle)
       .maybeSingle<PersonRow>();
+    // A failed query (e.g. a migration not applied) must not pass silently as "no such profile".
+    if (error) console.error(`[profile] lookup of @${handle} failed:`, error.message);
     if (!person) return null;
     const [{ data: creator }, { data: packRows }, { data: serviceRows }, posts, feedback] = await Promise.all([
       c.supabase.from("creators").select("bio, tags, created_at").eq("id", person.id).maybeSingle(),

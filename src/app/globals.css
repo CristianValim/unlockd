@@ -889,3 +889,46 @@ main.auth {
   .msgs-blank { padding-top: 0.5rem; }
 }
 @media (min-width: 901px) { .msgs-main .chat-head > a.icon-btn:first-child { display: none; } }
+
+/* Messages you just sent: shown at once, then confirmed, or marked with a way to retry. */
+.bubble .meta { display: block; font-size: 0.6875rem; opacity: 0.75; margin-top: 0.15rem; }
+.bubble[data-state="sending"] { opacity: 0.6; }
+.bubble[data-state="failed"] { background: transparent; color: var(--text); border: 1px solid rgba(255, 152, 164, 0.45); }
+.bubble[data-state="failed"] .meta { color: var(--danger); opacity: 1; }
+.bubble .meta button.link { font-size: inherit; font-weight: 650; color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Buyer tag on chat rows, for creators */
+.chat-row .line b { flex: 0 1 auto; }
+.chat-row .line time { margin-left: auto; }
+.chat-row .tag { flex: none; font-size: 0.6875rem; font-weight: 650; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--lilac-wash); color: var(--lilac); }
+
+/* What the two people in a chat have bought from each other */
+.chat-page:has(> .chat-context) { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.chat-context { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); font-size: 0.8125rem; }
+.ctx-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; min-width: 0; }
+.ctx-label, .ctx-none { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; color: var(--text-3); font-weight: 600; }
+.ctx-label svg { color: var(--lilac); }
+.chat-context ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
+.ctx-item {
+  display: inline-flex; align-items: baseline; gap: 0.45rem; max-width: 100%; padding: 0.25rem 0.75rem; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color 160ms var(--ease);
+}
+.ctx-item:hover { border-color: var(--lilac-line); }
+.ctx-item b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14rem; }
+.ctx-item span { color: var(--text-2); white-space: nowrap; }
+.ctx-item[data-tone="ok"] span { color: var(--ok); }
+.ctx-item[data-tone="wait"] span { color: var(--warn); }
+.ctx-item[data-tone="off"] span { color: var(--text-3); }
+.ctx-more { align-self: center; color: var(--text-3); }
+
+/* Phones: an open chat takes the whole screen; only the messages scroll, header and composer stay put. */
+@media (max-width: 900px) {
+  body:has(.msgs[data-index="false"]) .mobile-top,
+  body:has(.msgs[data-index="false"]) .tabbar { display: none; }
+  .msgs[data-index="false"] .msgs-main .chat-page {
+    height: 100dvh; min-height: 0; padding: 0.5rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  }
+  .msgs[data-index="false"] .chat-head { padding-bottom: 0.6rem; }
+  .msgs[data-index="false"] .chat { max-height: none; overscroll-behavior: contain; }
+  .ctx-item b { max-width: 9rem; }
+}

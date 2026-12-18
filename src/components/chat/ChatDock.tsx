@@ -145,9 +145,9 @@ function ChatWindow({ id, minimized, onClose, onToggle }: { id: string; minimize
           ) : state === null ? (
             <p className="muted chat-win-note">This chat can&apos;t be opened.</p>
           ) : sample ? (
-            <PreviewChat initial={sample.messages} name={sample.person.name.split(" ")[0]} compact />
+            <PreviewChat conversationId={`sample:${sample.person.handle}`} initial={sample.messages} name={sample.person.name.split(" ")[0]} compact />
           ) : chat && (
-            <ChatThread conversationId={chat.id} userId={chat.userId} initial={chat.messages} canSend={chat.canSend} compact autoFocus />
+            <ChatThread conversationId={chat.id} userId={chat.userId} otherName={chat.other.name} initial={chat.messages} canSend={chat.canSend} compact autoFocus />
           )}
         </div>
       )}

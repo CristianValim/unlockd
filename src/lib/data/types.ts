@@ -114,6 +114,8 @@ export type ConversationSummary = {
   lastMessage: { body: string; mine: boolean; createdAt: string } | null;
   unread: number;
   updatedAt: string;
+  /** Set for creators: this person has paid for one of their packs or services. */
+  buyer?: boolean;
 };
 
 export type Sale = {

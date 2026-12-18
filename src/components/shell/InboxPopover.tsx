@@ -302,6 +302,7 @@ export function ChatRowContent({ chat }: { chat: ConversationSummary }) {
       <span className="txt">
         <span className="line">
           <b>{chat.other.name}</b>
+          {chat.buyer && <span className="tag">Buyer</span>}
           <time dateTime={chat.updatedAt} suppressHydrationWarning>{timeAgo(chat.updatedAt)}</time>
         </span>
         <span className="line">

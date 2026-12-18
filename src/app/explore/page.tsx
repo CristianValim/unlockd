@@ -13,7 +13,10 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const { q = "", c } = await searchParams;
   const category = exploreCategories.includes(c ?? "") ? c : undefined;
   const [viewer, results] = await Promise.all([getViewer(), searchExplore(q, category)]);
-  const follows = await Promise.all(results.creators.map((p) => isFollowing(p.handle)));
+  const [follows, followsPeople] = await Promise.all([
+    Promise.all(results.creators.map((p) => isFollowing(p.handle))),
+    Promise.all(results.people.map((p) => isFollowing(p.handle))),
+  ]);
   const chipHref = (cat?: string) => {
     const sp = new URLSearchParams();
     if (q) sp.set("q", q);
@@ -21,15 +24,15 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
     const s = sp.toString();
     return s ? `/explore?${s}` : "/explore";
   };
-  const nothing = results.creators.length === 0 && results.posts.length === 0;
+  const nothing = results.creators.length === 0 && results.people.length === 0 && results.posts.length === 0;
 
   return (
     <main>
       <div className="page-head"><h1>Explore</h1></div>
       <form action="/explore" role="search" className="search" style={{ marginBottom: "0.9rem" }}>
         <Search size={18} />
-        <label htmlFor="q" className="sr-only">Search creators and posts</label>
-        <input id="q" name="q" type="search" defaultValue={q} placeholder="Search creators, styles, places" autoComplete="off" />
+        <label htmlFor="q" className="sr-only">Search people, creators and posts</label>
+        <input id="q" name="q" type="search" defaultValue={q} placeholder="Search @handle, names, styles, places" autoComplete="off" autoCapitalize="none" spellCheck={false} />
         {category && <input type="hidden" name="c" value={category} />}
       </form>
       <nav className="chips" aria-label="Categories" style={{ marginBottom: "1.75rem" }}>
@@ -65,6 +68,32 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
                     <div className="btns">
                       {viewer.signedIn ? (
                         <FollowButton handle={p.handle} following={follows[i]} small />
+                      ) : (
+                        <Link href={`/login?next=/u/${p.handle}`} className="button small">Follow</Link>
+                      )}
+                      <ChatButton person={p} signedIn={viewer.signedIn} small />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+          {results.people.length > 0 && (
+            <section aria-labelledby="people-h">
+              <h2 id="people-h" style={results.creators.length ? undefined : { marginTop: 0 }}>People</h2>
+              <div className="creator-grid">
+                {results.people.map((p, i) => (
+                  <div key={p.id} className="creator-card">
+                    <Link href={`/u/${p.handle}`} className="top">
+                      <Avatar person={p} size={3} />
+                      <div>
+                        <b>{p.name}</b>
+                        <span>@{p.handle}</span>
+                      </div>
+                    </Link>
+                    <div className="btns">
+                      {viewer.signedIn ? (
+                        <FollowButton handle={p.handle} following={followsPeople[i]} small />
                       ) : (
                         <Link href={`/login?next=/u/${p.handle}`} className="button small">Follow</Link>
                       )}

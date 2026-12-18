@@ -8,6 +8,7 @@ import { loadConversations } from "@/app/_actions/inbox";
 import type { ConversationSummary } from "@/lib/data/types";
 import { ChatRowContent } from "@/components/shell/InboxPopover";
 import { useUnread } from "@/components/shell/Unread";
+import { onSent } from "@/components/chat/events";
 
 const hrefFor = (id: string) => (id.startsWith("sample:") ? `/messages/preview/${id.slice(7)}` : `/messages/${id}`);
 
@@ -25,6 +26,20 @@ export function MessagesSplit({ initial, children }: { initial: ConversationSumm
   useEffect(() => {
     loadConversations().then(setChats, () => {});
   }, [pathname, unread]);
+
+  // Your own reply shows in the list straight away and lifts that chat to the top.
+  useEffect(
+    () =>
+      onSent(({ conversationId, body, createdAt }) =>
+        setChats((prev) => {
+          const i = prev.findIndex((c) => c.id === conversationId);
+          if (i === -1) return prev;
+          const updated = { ...prev[i], lastMessage: { body, mine: true, createdAt }, updatedAt: createdAt };
+          return [updated, ...prev.slice(0, i), ...prev.slice(i + 1)];
+        }),
+      ),
+    [],
+  );
 
   return (
     <div className="msgs" data-index={isIndex}>
