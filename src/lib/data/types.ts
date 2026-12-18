@@ -104,6 +104,16 @@ export type Notification = {
   createdAt: string;
   unread: boolean;
   href: string;
+  /** For message notifications on real chats: the conversation to open. */
+  chatId?: string;
+};
+
+export type ConversationSummary = {
+  id: string;
+  other: ProfileSummary;
+  lastMessage: { body: string; mine: boolean; createdAt: string } | null;
+  unread: number;
+  updatedAt: string;
 };
 
 export type Sale = {

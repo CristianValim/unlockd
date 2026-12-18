@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { Bell, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
 import { getCurrentUser } from "@/lib/auth";
 import { getUnreadCounts } from "@/lib/data";
-import { BellDot, UnreadProvider } from "./Unread";
+import { UnreadProvider } from "./Unread";
+import { InboxPopover } from "./InboxPopover";
+import { ChatDockProvider } from "@/components/chat/ChatDock";
 import { Avatar } from "@/components/ui/Avatar";
 import { NavLinks, type NavItem } from "./NavLinks";
 import { Wordmark } from "./Wordmark";
@@ -64,6 +66,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       initial={{ notifications: unread.notifications, messages: unread.messages }}
       sampleNotifications={unread.sampleNotifications}
     >
+    <ChatDockProvider enabled={signedIn}>
     <div className="shell">
       <aside className="rail">
         <Wordmark />
@@ -101,10 +104,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         <div className="actions">
           <Link href="/explore" className="button icon-btn" aria-label="Search"><Search size={20} /></Link>
           {signedIn ? (
-            <Link href="/notifications" className="button icon-btn" aria-label="Notifications">
-              <Bell size={20} />
-              <BellDot />
-            </Link>
+            <InboxPopover kind="notifications" variant="top" />
           ) : (
             <Link href="/signup" className="button small">Join</Link>
           )}
@@ -117,6 +117,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         <NavLinks items={tabbar} variant="tabbar" />
       </nav>
     </div>
+    </ChatDockProvider>
     </UnreadProvider>
     </PresenceProvider>
   );

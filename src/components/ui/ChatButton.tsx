@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { startConversation } from "@/app/messages/actions";
+import { StartChatButton } from "@/components/chat/StartChatButton";
 import type { ProfileSummary } from "@/lib/data";
 
-/** Opens a chat with anyone. Sample people open a preview chat. */
+/** Opens a chat with anyone in a mini chat window. Sample people open a preview chat. */
 export function ChatButton({
   person,
   signedIn,
@@ -35,10 +35,8 @@ export function ChatButton({
     );
   }
   return (
-    <form action={startConversation}>
-      <input type="hidden" name="user_id" value={person.id} />
-      <input type="hidden" name="handle" value={person.handle} />
-      <button type="submit" className={cls} aria-label={label}>{content}</button>
-    </form>
+    <StartChatButton userId={person.id} handle={person.handle} className={cls} label={label}>
+      {content}
+    </StartChatButton>
   );
 }

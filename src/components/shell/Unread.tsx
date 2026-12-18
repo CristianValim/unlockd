@@ -63,9 +63,3 @@ export function UnreadProvider({
 
   return <UnreadContext.Provider value={{ ...counts, refresh }}>{children}</UnreadContext.Provider>;
 }
-
-/** Bell in the mobile top bar, with a dot while something is unread. */
-export function BellDot() {
-  const { notifications } = useUnread();
-  return notifications > 0 ? <span className="dot" /> : null;
-}

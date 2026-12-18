@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SendHorizontal } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useUnread } from "@/components/shell/Unread";
@@ -14,12 +14,18 @@ export function ChatThread({
   userId,
   initial,
   canSend,
+  compact = false,
+  autoFocus = false,
 }: {
   conversationId: string;
   userId: string;
   initial: Message[];
   canSend: boolean;
+  /** Mini chat window in the corner. */
+  compact?: boolean;
+  autoFocus?: boolean;
 }) {
+  const inputId = useId();
   const [messages, setMessages] = useState(initial);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +81,7 @@ export function ChatThread({
 
   return (
     <>
-      <div className="chat" aria-live="polite">
+      <div className={`chat${compact ? " compact" : ""}`} aria-live="polite">
         {messages.length === 0 && <p className="muted" style={{ textAlign: "center" }}>No messages yet. Say hello.</p>}
         {messages.map((m) => (
           <div key={m.id} className={`bubble ${m.sender_id === userId ? "mine" : ""}`}>
@@ -87,10 +93,11 @@ export function ChatThread({
       </div>
       {canSend ? (
         <form onSubmit={send} className="composer">
-          <label htmlFor="msg" className="sr-only">Message</label>
+          <label htmlFor={inputId} className="sr-only">Message</label>
           <textarea
-            id="msg"
+            id={inputId}
             rows={1}
+            autoFocus={autoFocus}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -99,7 +106,7 @@ export function ChatThread({
             maxLength={4000}
             placeholder="Write a message"
           />
-          <button type="submit" className="icon-btn" style={{ background: "var(--lilac)", color: "var(--lilac-ink)", width: "2.75rem", height: "2.75rem" }} aria-label="Send" disabled={!draft.trim()}>
+          <button type="submit" className="icon-btn send" aria-label="Send" disabled={!draft.trim()}>
             <SendHorizontal size={18} />
           </button>
         </form>

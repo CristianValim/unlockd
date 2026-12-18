@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { Avatar } from "@/components/ui/Avatar";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { hueFor } from "@/lib/data";
-import { ChatThread, type Message } from "./ChatThread";
+import { ChatThread, type Message } from "@/components/chat/ChatThread";
 
 export const metadata = { title: "Conversation · Unlockd" };
 

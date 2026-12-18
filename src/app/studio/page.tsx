@@ -7,7 +7,7 @@ import { formatPrice } from "@/lib/money";
 import { thumbnailUrl } from "@/lib/storage/thumbnails";
 import { timeAgo } from "@/lib/format";
 import { SampleArt } from "@/components/ui/SampleArt";
-import { startConversation } from "@/app/messages/actions";
+import { StartChatButton } from "@/components/chat/StartChatButton";
 import { verifyIdentity } from "./actions";
 import { markDelivered } from "./services/actions";
 import { CreatorProfileForm } from "./StudioForms";
@@ -104,11 +104,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
                   </div>
                   <div className="order-actions">
                     {buyer && (
-                      <form action={startConversation}>
-                        <input type="hidden" name="user_id" value={buyer.id} />
-                        <input type="hidden" name="handle" value={buyer.handle} />
-                        <button type="submit" className="secondary small"><MessageCircle size={15} /> Message</button>
-                      </form>
+                      <StartChatButton userId={buyer.id} handle={buyer.handle} className="secondary small"><MessageCircle size={15} /> Message</StartChatButton>
                     )}
                     <form action={markDelivered}>
                       <input type="hidden" name="purchase_id" value={o.id} />

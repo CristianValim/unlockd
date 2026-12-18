@@ -7,7 +7,7 @@ import { thumbnailUrl } from "@/lib/storage/thumbnails";
 import { hueFor } from "@/lib/data";
 import { focusPos } from "@/lib/thumb-focus";
 import { SampleArt } from "@/components/ui/SampleArt";
-import { startConversation } from "@/app/messages/actions";
+import { StartChatButton } from "@/components/chat/StartChatButton";
 import { FeedbackForm } from "./FeedbackForm";
 
 export const metadata = { title: "Library · Unlockd" };
@@ -130,11 +130,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                   <div className="order-actions">
                     <span className={`status ${state.tone}`}>{state.text}</span>
                     {s.creators && (
-                      <form action={startConversation}>
-                        <input type="hidden" name="user_id" value={s.creators.id} />
-                        <input type="hidden" name="handle" value={s.creators.handle} />
-                        <button type="submit" className="secondary small"><MessageCircle size={15} /> Message</button>
-                      </form>
+                      <StartChatButton userId={s.creators.id} handle={s.creators.handle} className="secondary small"><MessageCircle size={15} /> Message</StartChatButton>
                     )}
                   </div>
                 </li>

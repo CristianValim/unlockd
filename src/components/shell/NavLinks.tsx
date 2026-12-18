@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUnread } from "./Unread";
+import { InboxPopover } from "./InboxPopover";
 import { Bell, Bookmark, Compass, Home, LibraryBig, MessageCircle, Sparkles, User, Wallet } from "lucide-react";
 
 const ICONS = { home: Home, explore: Compass, messages: MessageCircle, notifications: Bell, saved: Bookmark, library: LibraryBig, studio: Sparkles, earnings: Wallet, account: User };
@@ -23,6 +24,10 @@ export function NavLinks({ items, variant }: { items: NavItem[]; variant: "rail"
       {items.map((item) => {
         const Icon = ICONS[item.icon];
         const active = isActive(pathname, item.href);
+        // On the desktop menu, notifications and messages open a popover instead of a page.
+        if (variant === "rail" && (item.icon === "notifications" || item.icon === "messages")) {
+          return <InboxPopover key={item.href} kind={item.icon} variant="rail" active={active} />;
+        }
         const count = item.icon === "notifications" ? unread.notifications : item.icon === "messages" ? unread.messages : item.count;
         return (
           <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}>

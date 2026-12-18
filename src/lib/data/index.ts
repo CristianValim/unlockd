@@ -1,14 +1,15 @@
 import "server-only";
 import { cache } from "react";
 import { getCurrentUser } from "@/lib/auth";
+import { cookies } from "next/headers";
 import { categories, sample, store } from "./mock";
 import { readPref } from "./prefs";
 import { thumbnailUrl } from "@/lib/storage/thumbnails";
 import { hueFor } from "@/lib/hue";
 import { focusPos } from "@/lib/thumb-focus";
-import type { ChatMessage, Comment, Earnings, Feedback, Notification, Pack, Post, Profile, ProfileSummary, Service } from "./types";
+import type { ChatMessage, Comment, ConversationSummary, Earnings, Feedback, Notification, Pack, Post, Profile, ProfileSummary, Service } from "./types";
 
-export type { ChatMessage, Comment, Earnings, Feedback, Media, Notification, Pack, Payout, Post, Profile, ProfileSummary, Sale, Service } from "./types";
+export type { ChatMessage, Comment, ConversationSummary, Earnings, Feedback, Media, Notification, Pack, Payout, Post, Profile, ProfileSummary, Sale, Service } from "./types";
 
 /**
  * One place for the pages to read from. Real Supabase rows come first; sample
@@ -280,6 +281,24 @@ type NotificationRow = {
   created_at: string;
 };
 
+/** Sample notifications have no rows to update, so "read" and "cleared" for them live in a cookie. */
+const SAMPLE_NOTIF_COOKIE = "ul_notif_samples";
+async function sampleNotifState(): Promise<"unread" | "read" | "cleared"> {
+  if (samples.notifications.length === 0) return "unread";
+  const v = (await cookies()).get(SAMPLE_NOTIF_COOKIE)?.value;
+  return v === "read" || v === "cleared" ? v : "unread";
+}
+async function setSampleNotifState(state: "read" | "cleared") {
+  if (samples.notifications.length === 0) return;
+  if (state === "read" && (await sampleNotifState()) === "cleared") return;
+  (await cookies()).set(SAMPLE_NOTIF_COOKIE, state, { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * 365 });
+}
+async function visibleSampleNotifications(): Promise<Notification[]> {
+  const state = await sampleNotifState();
+  if (state === "cleared") return [];
+  return state === "read" ? samples.notifications.map((n) => ({ ...n, unread: false })) : samples.notifications;
+}
+
 export async function getNotifications(): Promise<Notification[]> {
   const c = await ctx();
   const viewer = await getViewer();
@@ -304,16 +323,17 @@ export async function getNotifications(): Promise<Notification[]> {
         feedback: `/u/${me.handle}?tab=feedback`,
         delivered: "/library",
       }[r.kind];
-      return [{ id: r.id, kind: r.kind, actor, text: r.text, createdAt: r.created_at, unread: !r.read_at, href }];
+      const chatId = r.kind === "message" && r.subject_id ? r.subject_id : undefined;
+      return [{ id: r.id, kind: r.kind, actor, text: r.text, createdAt: r.created_at, unread: !r.read_at, href, chatId }];
     });
   }
-  return [...real, ...samples.notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return [...real, ...(await visibleSampleNotifications())].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 /** Unread notifications (real ones plus sample ones) and unread messages, for the badges. */
 export async function getUnreadCounts(): Promise<{ notifications: number; messages: number; sampleNotifications: number }> {
   const c = await ctx();
-  const sampleNotifications = samples.notifications.filter((n) => n.unread).length;
+  const sampleNotifications = (await visibleSampleNotifications()).filter((n) => n.unread).length;
   let real = { notifications: 0, messages: 0 };
   if (c?.user) {
     const { data } = await c.supabase.rpc("my_unread_counts").maybeSingle<{ notifications: number; messages: number }>();
@@ -326,6 +346,74 @@ export async function markNotificationsRead(): Promise<void> {
   const c = await ctx();
   if (!c?.user) return;
   await c.supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+  await setSampleNotifState("read");
+}
+
+/** Deletes all of the signed-in person's notifications (RLS: only their own rows). */
+export async function clearNotifications(): Promise<boolean> {
+  const c = await ctx();
+  if (!c?.user) return false;
+  const { error } = await c.supabase.from("notifications").delete().eq("user_id", c.user.id);
+  if (error) return false;
+  await setSampleNotifState("cleared");
+  return true;
+}
+
+type ConversationRow = { id: string; user_a: string; user_b: string; created_at: string };
+type LastMessageRow = { conversation_id: string; sender_id: string; body: string; created_at: string };
+
+/**
+ * The signed-in person's chats, most recent activity first, with the last message and
+ * how many messages from the other person arrived since they last read it.
+ * Chats with people they blocked are left out.
+ */
+export async function getConversations(): Promise<ConversationSummary[]> {
+  const c = await ctx();
+  if (!c?.user) return [];
+  const me = c.user.id;
+  const { data: convs } = await c.supabase
+    .from("conversations")
+    .select("id, user_a, user_b, created_at")
+    .or(`user_a.eq.${me},user_b.eq.${me}`)
+    .order("created_at", { ascending: false })
+    .limit(100)
+    .returns<ConversationRow[]>();
+  if (!convs?.length) return [];
+  const ids = convs.map((v) => v.id);
+  const [{ data: recent }, { data: reads }, who, blocked] = await Promise.all([
+    c.supabase
+      .from("messages")
+      .select("conversation_id, sender_id, body, created_at")
+      .in("conversation_id", ids)
+      .order("created_at", { ascending: false })
+      .limit(1000)
+      .returns<LastMessageRow[]>(),
+    c.supabase.from("conversation_reads").select("conversation_id, last_read_at").eq("user_id", me),
+    people(convs.map((v) => (v.user_a === me ? v.user_b : v.user_a))),
+    readPref("blocked"),
+  ]);
+  const readAt = new Map((reads ?? []).map((r) => [r.conversation_id as string, r.last_read_at as string]));
+  const last = new Map<string, LastMessageRow>();
+  const unread = new Map<string, number>();
+  for (const m of recent ?? []) {
+    if (!last.has(m.conversation_id)) last.set(m.conversation_id, m);
+    const seen = readAt.get(m.conversation_id);
+    if (m.sender_id !== me && (!seen || m.created_at > seen)) unread.set(m.conversation_id, (unread.get(m.conversation_id) ?? 0) + 1);
+  }
+  return convs
+    .flatMap((v): ConversationSummary[] => {
+      const other = who.get(v.user_a === me ? v.user_b : v.user_a);
+      if (!other || blocked.includes(other.handle)) return [];
+      const m = last.get(v.id);
+      return [{
+        id: v.id,
+        other,
+        lastMessage: m ? { body: m.body, mine: m.sender_id === me, createdAt: m.created_at } : null,
+        unread: unread.get(v.id) ?? 0,
+        updatedAt: m?.created_at ?? v.created_at,
+      }];
+    })
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export async function getEarnings(): Promise<Earnings> {
@@ -469,4 +557,9 @@ async function realFeedback(creatorId: string): Promise<Feedback[]> {
     createdAt: r.created_at,
     about: r.about || undefined,
   }));
+}
+
+/** Profile summaries by account id (real accounts only). */
+export async function getPeopleById(ids: string[]): Promise<Map<string, ProfileSummary>> {
+  return people(ids);
 }
