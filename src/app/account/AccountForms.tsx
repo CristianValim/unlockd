@@ -1,43 +1,63 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { AtSign } from "lucide-react";
 import { FormStatus } from "@/components/FormStatus";
 import type { FormState } from "@/app/(auth)/actions";
-import { becomeCreator, updateProfile } from "./actions";
+import { updateProfile } from "./actions";
+
+const HANDLE = /^[a-z0-9_]{3,30}$/;
 
 export function ProfileForm({ displayName, handle }: { displayName: string; handle: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, {});
-  return (
-    <form action={action} className="form">
-      <label>
-        Display name
-        <input name="display_name" defaultValue={displayName} maxLength={50} required />
-      </label>
-      <label>
-        Username
-        <input name="handle" defaultValue={handle} maxLength={30} pattern="[a-z0-9_]{3,30}" title="3 to 30 lowercase letters, digits or _" autoCapitalize="none" required />
-        <span className="muted" style={{ fontSize: "0.8125rem", fontWeight: 400 }}>Your profile lives at /u/{handle || "username"}</span>
-      </label>
-      <FormStatus state={state} />
-      <button type="submit" disabled={pending}>Save</button>
-    </form>
-  );
-}
+  const [saved, setSaved] = useState({ name: displayName, handle });
+  const [name, setName] = useState(displayName);
+  const [user, setUser] = useState(handle);
+  const dirty = name.trim() !== saved.name || user !== saved.handle;
+  const handleOk = HANDLE.test(user);
+  const submitted = useRef(saved);
+  useEffect(() => {
+    if (state.message) setSaved(submitted.current);
+  }, [state]);
 
-export function BecomeCreatorForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(becomeCreator, {});
   return (
-    <form action={action} className="form">
-      <label>
-        Handle
-        <input name="handle" pattern="[a-z0-9_]{3,30}" placeholder="your_handle" required />
+    <form action={action} onSubmit={() => (submitted.current = { name: name.trim(), handle: user })} className="acct-form">
+      <label className="field">
+        <span className="field-label">Display name</span>
+        <input name="display_name" value={name} onChange={(e) => setName(e.target.value)} maxLength={50} required autoComplete="nickname" />
+        <span className="field-hint">Shown on your posts, profile and in messages.</span>
       </label>
-      <label>
-        Bio
-        <textarea name="bio" maxLength={500} />
+      <label className="field">
+        <span className="field-label">Username</span>
+        <span className="affix">
+          <AtSign size={16} aria-hidden="true" />
+          <input
+            name="handle"
+            value={user}
+            onChange={(e) => setUser(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+            maxLength={30}
+            pattern="[a-z0-9_]{3,30}"
+            title="3 to 30 lowercase letters, numbers or _"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-invalid={!handleOk}
+            aria-describedby="handle-hint"
+            required
+          />
+        </span>
+        <span id="handle-hint" className={`field-hint${handleOk ? "" : " bad"}`}>
+          {handleOk ? (
+            <>Your profile link: <span className="url">unlockd/u/<b>{user}</b></span></>
+          ) : (
+            "3 to 30 characters: lowercase letters, numbers or _"
+          )}
+        </span>
       </label>
-      <FormStatus state={state} />
-      <button type="submit" disabled={pending}>Become a creator</button>
+      <div className="acct-actions">
+        <button type="submit" disabled={pending || !dirty || !handleOk}>{pending ? "Saving…" : "Save changes"}</button>
+        {!pending && <FormStatus state={dirty ? { error: state.error } : state} />}
+      </div>
     </form>
   );
 }

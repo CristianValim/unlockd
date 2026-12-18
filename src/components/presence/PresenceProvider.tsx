@@ -50,14 +50,14 @@ export function PresenceProvider({ selfId, children }: { selfId: string | null; 
     const supabase = createClient();
     void (async () => {
       const [{ data: people }, { data: creators }] = await Promise.all([
-        supabase.from("public_profiles").select("id, display_name, handle").in("id", missing),
+        supabase.from("public_profiles").select("id, display_name, handle, is_creator").in("id", missing),
         supabase.from("creators").select("id, tags").in("id", missing),
       ]);
       const tags = new Map((creators ?? []).map((c) => [c.id as string, (c.tags as string[] | null) ?? []]));
       setKnown((prev) => {
         const next = new Map(prev);
         for (const p of people ?? []) {
-          if (!tags.has(p.id)) continue;
+          if (!p.is_creator) continue;
           next.set(p.id, {
             id: p.id,
             handle: p.handle,

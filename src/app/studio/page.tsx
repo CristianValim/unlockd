@@ -203,9 +203,12 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
       </section>
 
       <section aria-labelledby="profile-h">
-        <h2 id="profile-h">Creator profile</h2>
+        <h2 id="profile-h">Seller profile</h2>
+        <p className="muted" style={{ marginTop: "-0.4rem" }}>
+          Shown on your profile once you publish. Your name and username are in <Link href="/account">account settings</Link>.
+        </p>
         <div className="panel" style={{ maxWidth: "32rem" }}>
-          <CreatorProfileForm handle={creator.handle} bio={creator.bio ?? ""} tags={creator.tags ?? []} />
+          <CreatorProfileForm bio={creator.bio ?? ""} tags={creator.tags ?? []} />
         </div>
       </section>
     </main>

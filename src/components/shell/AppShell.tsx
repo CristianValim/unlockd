@@ -32,14 +32,11 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           { href: "/messages", label: "Messages", icon: "messages" },
           { href: "/saved", label: "Saved", icon: "saved" },
           { href: "/library", label: "Library", icon: "library" },
-        ] satisfies NavItem[])
-      : []),
-    ...(isCreator
-      ? ([
+          // Anyone can sell: the studio is open to every account.
           { href: "/studio", label: "Studio", icon: "studio" },
-          { href: "/studio/earnings", label: "Earnings", icon: "earnings" },
         ] satisfies NavItem[])
       : []),
+    ...(isCreator ? ([{ href: "/studio/earnings", label: "Earnings", icon: "earnings" }] satisfies NavItem[]) : []),
   ];
 
   const tabbar: NavItem[] = signedIn

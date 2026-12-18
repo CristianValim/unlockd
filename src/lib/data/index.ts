@@ -85,7 +85,7 @@ type PostRow = {
   packs: { title: string; price_cents: number; currency: string } | null;
 };
 type CommentRow = { id: string; post_id: string; author_id: string; body: string; created_at: string };
-type PersonRow = { id: string; display_name: string | null; handle: string };
+type PersonRow = { id: string; display_name: string | null; handle: string; is_creator: boolean };
 
 /** Public names and handles for a set of account ids, plus which of them are creators. */
 async function people(ids: string[]): Promise<Map<string, ProfileSummary>> {
@@ -93,7 +93,7 @@ async function people(ids: string[]): Promise<Map<string, ProfileSummary>> {
   const unique = [...new Set(ids)];
   if (!c || unique.length === 0) return new Map();
   const [{ data: rows }, { data: creators }] = await Promise.all([
-    c.supabase.from("public_profiles").select("id, display_name, handle").in("id", unique).returns<PersonRow[]>(),
+    c.supabase.from("public_profiles").select("id, display_name, handle, is_creator").in("id", unique).returns<PersonRow[]>(),
     c.supabase.from("creators").select("id, tags").in("id", unique),
   ]);
   const creatorTags = new Map((creators ?? []).map((r) => [r.id as string, (r.tags as string[] | null) ?? []]));
@@ -104,7 +104,7 @@ async function people(ids: string[]): Promise<Map<string, ProfileSummary>> {
         id: r.id,
         handle: r.handle,
         name: r.display_name || r.handle,
-        kind: creatorTags.has(r.id) ? "creator" : "member",
+        kind: r.is_creator ? "creator" : "member",
         hue: hueFor(r.handle),
         online: false,
         tags: creatorTags.get(r.id) ?? [],
@@ -379,7 +379,7 @@ async function realProfile(handle: string): Promise<Profile | null> {
   try {
     const { data: person } = await c.supabase
       .from("public_profiles")
-      .select("id, display_name, handle")
+      .select("id, display_name, handle, is_creator")
       .eq("handle", handle)
       .maybeSingle<PersonRow>();
     if (!person) return null;
@@ -431,7 +431,7 @@ async function realProfile(handle: string): Promise<Profile | null> {
       id: person.id,
       handle: person.handle,
       name: person.display_name || person.handle,
-      kind: creator ? "creator" : "member",
+      kind: person.is_creator ? "creator" : "member",
       hue: hueFor(person.handle),
       online: false,
       tags: (creator?.tags as string[] | null) ?? [],

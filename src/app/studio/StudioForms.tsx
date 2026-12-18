@@ -6,14 +6,10 @@ import type { FormState } from "@/app/(auth)/actions";
 import { updateCreatorProfile } from "./actions";
 import { categories } from "@/lib/data/categories";
 
-export function CreatorProfileForm({ handle, bio, tags }: { handle: string; bio: string; tags: string[] }) {
+export function CreatorProfileForm({ bio, tags }: { bio: string; tags: string[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateCreatorProfile, {});
   return (
     <form action={action} className="form">
-      <label>
-        Handle
-        <input name="handle" defaultValue={handle} pattern="[a-z0-9_]{3,30}" required />
-      </label>
       <label>
         Bio
         <textarea name="bio" defaultValue={bio} maxLength={500} />

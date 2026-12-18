@@ -23,7 +23,6 @@ export async function verifyIdentity() {
 }
 
 const CreatorProfile = z.object({
-  handle: z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,30}$/, "Handle: 3 to 30 lowercase letters, digits or _"),
   bio: z.string().trim().max(500),
   tags: z.array(z.enum(categories as [string, ...string[]])).max(5, "Pick up to 5 categories"),
 });
@@ -31,16 +30,15 @@ const CreatorProfile = z.object({
 export async function updateCreatorProfile(_prev: FormState, formData: FormData): Promise<FormState> {
   const { supabase, creator } = await requireCreator();
   const parsed = CreatorProfile.safeParse({
-    handle: formData.get("handle"),
     bio: formData.get("bio") ?? "",
     tags: formData.getAll("tags"),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
   const { error } = await supabase
     .from("creators")
-    .update({ handle: parsed.data.handle, bio: parsed.data.bio || null, tags: parsed.data.tags })
+    .update({ bio: parsed.data.bio || null, tags: parsed.data.tags })
     .eq("id", creator.id);
-  if (error) return { error: error.code === "23505" ? "That handle is taken" : "Could not save" };
+  if (error) return { error: "Could not save" };
   revalidatePath("/studio");
   return { message: "Saved" };
 }
